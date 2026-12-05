@@ -1,0 +1,3617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="refined-editorial">
+  <title>みらい適職・適性ナビ｜小学生・中学生対応 多段階分岐診断</title>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Sticker) */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Semantic & Soft Tints */
+      --positive: #0d8a5f;
+      --warning: #d96a00;
+      --focus: #c2207f;
+      --tint-pink: rgb(194 32 127 / 0.12);
+      --tint-grape: rgb(124 82 170 / 0.12);
+      --tint-sky: rgb(0 150 204 / 0.16);
+      --tint-tangerine: rgb(217 106 0 / 0.14);
+      --tint-positive: rgb(13 138 95 / 0.12);
+
+      /* Fonts */
+      --font-headline: 'Noto Sans JP', 'DM Sans', sans-serif;
+      --font-body: 'Noto Sans JP', 'DM Sans', sans-serif;
+      --font-label: 'Noto Sans JP', 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.32);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.22);
+      --shadow-tangerine: 0 4px 16px rgb(217 106 0 / 0.2);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      color: var(--on-surface);
+      background-color: var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .badge-bubblegum {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge-grape-outline {
+      background: var(--surface-container-low);
+      color: var(--secondary);
+      border: 2px solid var(--secondary);
+    }
+
+    .badge-sky-fill {
+      background: var(--tint-sky);
+      color: var(--on-surface);
+    }
+
+    .badge-pink-soft {
+      background: var(--tint-pink);
+      color: var(--primary);
+    }
+
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hero-subtitle {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    /* Mode Segmented Control */
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+      gap: var(--space-xs);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: var(--body-size);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      transform: var(--pop-scale);
+      color: var(--on-surface);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .seg-btn.mode-junior[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-in-out);
+    }
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover:not(:disabled) { box-shadow: var(--shadow-grape-deep); }
+
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--primary);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-container-high); }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-quiet:hover:not(:disabled) { background: var(--tint-pink); }
+
+    /* Workspace Layout: Asymmetric 2-Column */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .card-sky { box-shadow: var(--shadow-sky); }
+    .card-grape { box-shadow: var(--shadow-grape); }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-heading em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.4;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Question Panel */
+    .quiz-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .step-counter {
+      font-weight: 900;
+      font-size: var(--subhead-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      width: 11%;
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+
+    .branch-trail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .trail-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .question-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      animation: fadePop var(--dur-short) var(--ease-out);
+    }
+
+    .question-hint {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      min-height: 64px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-pink);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .option-card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .option-card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .option-card:hover {
+      transform: var(--lift);
+      border-color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .option-card:active {
+      transform: scale(0.98);
+    }
+
+    .option-card.is-selected {
+      background: var(--tint-pink);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .option-badge {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: var(--subhead-size);
+    }
+    .option-card:nth-child(3n+2) .option-badge {
+      background: var(--tertiary);
+      color: var(--on-surface);
+    }
+    .option-card:nth-child(3n+3) .option-badge {
+      background: var(--secondary);
+      color: var(--on-secondary);
+    }
+    .option-card:nth-child(4n) .option-badge {
+      background: var(--data-4);
+      color: var(--on-primary);
+    }
+
+    .option-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .option-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: var(--subhead-size);
+      line-height: 1.35;
+    }
+
+    .option-desc {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      padding-top: var(--space-sm);
+    }
+
+    /* Result Panel */
+    .result-shell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: fadePop var(--dur-long) var(--ease-bounce);
+    }
+
+    .result-hero-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .result-icon-pill {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-pink);
+      flex-shrink: 0;
+    }
+
+    .match-score-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+    }
+    .match-score-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .match-score-val {
+      font-size: var(--display-size);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-summary {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .job-pill-card {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .job-pill-title {
+      font-weight: 800;
+      color: var(--on-surface);
+      font-size: var(--subhead-size);
+    }
+    .job-pill-desc {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .pathway-box {
+      background: var(--tint-sky);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .pathway-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .pathway-item-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .pathway-item-val {
+      font-weight: 800;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    /* Aptitude Lollipop Bars */
+    .aptitude-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .aptitude-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .aptitude-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .aptitude-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .lollipop-track {
+      position: relative;
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .lollipop-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-bounce);
+      min-width: 10px;
+    }
+
+    .fill-1 { background: var(--data-1); }
+    .fill-2 { background: var(--data-2); }
+    .fill-3 { background: var(--data-3); }
+    .fill-4 { background: var(--data-4); }
+    .fill-5 { background: var(--primary-container); }
+    .fill-6 { background: var(--positive); }
+
+    /* Runner-ups */
+    .runner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .runner-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-md);
+      cursor: pointer;
+      border: 2px solid transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .runner-card:hover {
+      transform: var(--lift);
+      border-color: var(--secondary);
+    }
+
+    /* Right Column: Flowchart & Live Radar */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .flowchart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .flowchart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      margin-right: 4px;
+    }
+    .dot-visited { background: var(--primary); }
+    .dot-current { background: var(--tertiary); }
+    .dot-branch { background: var(--secondary); }
+    .dot-idle { background: var(--outline-variant); }
+
+    .flowchart-viewport {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      overflow-x: auto;
+      min-height: 360px;
+    }
+
+    .flowchart-svg {
+      width: 100%;
+      height: auto;
+      min-width: 440px;
+      display: block;
+    }
+
+    .flow-edge {
+      fill: none;
+      stroke: var(--outline-variant);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke var(--dur-short) var(--ease-out),
+                  stroke-width var(--dur-short) var(--ease-out);
+    }
+    .flow-edge.is-visited {
+      stroke: var(--primary);
+      stroke-width: 5;
+    }
+    .flow-edge.is-next {
+      stroke: var(--secondary);
+      stroke-width: 3.5;
+      stroke-dasharray: 6 5;
+    }
+
+    .flow-node {
+      cursor: pointer;
+    }
+    .flow-node-rect {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-variant);
+      stroke-width: 2;
+      transition: fill var(--dur-short) var(--ease-out),
+                  stroke var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-bounce);
+    }
+    .flow-node.is-visited .flow-node-rect {
+      fill: var(--tint-pink);
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .flow-node.is-current .flow-node-rect {
+      fill: var(--tertiary);
+      stroke: var(--on-surface);
+      stroke-width: 3;
+    }
+    .flow-node.is-reachable .flow-node-rect {
+      fill: var(--surface-container-low);
+      stroke: var(--secondary);
+      stroke-width: 2;
+    }
+    .flow-node:hover .flow-node-rect {
+      stroke: var(--primary);
+    }
+
+    .flow-node-title {
+      font-family: var(--font-label);
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: var(--on-surface);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .flow-node-sub {
+      font-family: var(--font-label);
+      font-size: 9px;
+      font-weight: 500;
+      fill: var(--on-surface-variant);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .flow-node.is-current .flow-node-title,
+    .flow-node.is-current .flow-node-sub {
+      fill: var(--on-surface);
+      font-weight: 800;
+    }
+
+    .node-inspector {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .node-inspector strong {
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    /* Saved History & 12-Type Encyclopedia */
+    .full-width-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .chip-btn {
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out),
+                  color var(--dur-micro) var(--ease-in-out);
+    }
+    .chip-btn:hover { transform: var(--pop-scale); border-color: var(--secondary); }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .career-tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      border: 2px solid transparent;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .career-tile:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .career-tile:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+    .career-tile:hover {
+      transform: var(--lift);
+      border-color: var(--primary);
+    }
+
+    .history-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .history-pill {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .empty-state {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .inline-toast {
+      background: var(--tint-positive);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    @keyframes fadePop {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-panel, .card, .result-hero-card {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .seg-btn {
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Refined editorial theme: muted, calm, poster-inspired */
+    :root {
+      --background: #f3f1eb;
+      --surface-container-low: #fffefa;
+      --surface-container: #eae8e0;
+      --surface-container-high: #e2dfd5;
+      --on-surface: #252b2a;
+      --on-surface-variant: #626b66;
+      --outline: #92988f;
+      --outline-variant: #d4d5cb;
+      --primary: #a65f55;
+      --on-primary: #ffffff;
+      --primary-container: #ead2ca;
+      --on-primary-container: #3b2824;
+      --secondary: #536a61;
+      --on-secondary: #ffffff;
+      --tertiary: #788b91;
+      --data-1: #a65f55; --data-2: #536a61; --data-3: #788b91;
+      --data-4: #b08a5a; --data-context: #c9c9bf;
+      --positive: #537563; --warning: #a77b48; --focus: #a65f55;
+      --tint-pink: rgb(166 95 85 / .10);
+      --tint-grape: rgb(83 106 97 / .10);
+      --tint-sky: rgb(120 139 145 / .12);
+      --tint-tangerine: rgb(176 138 90 / .12);
+      --tint-positive: rgb(83 117 99 / .10);
+      --font-headline: 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+      --font-body: 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+      --font-label: 'Yu Gothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+      --rounded: 12px; --rounded-lg: 18px;
+      --shadow-pink: 0 8px 28px rgb(40 45 40 / .06);
+      --shadow-pink-deep: 0 12px 30px rgb(40 45 40 / .10);
+      --shadow-grape: 0 8px 28px rgb(40 45 40 / .06);
+      --shadow-grape-deep: 0 12px 30px rgb(40 45 40 / .10);
+      --shadow-sky: 0 8px 28px rgb(40 45 40 / .06);
+      --shadow-tangerine: 0 8px 28px rgb(40 45 40 / .06);
+      --pop-scale: scale(1.01); --lift: translateY(-2px);
+      --ease-bounce: cubic-bezier(.2,.7,.2,1);
+    }
+    body { background-image: linear-gradient(145deg, #f5f3ed 0%, #eeede6 100%); }
+    .hero-panel, .card { border: 1px solid rgb(80 88 78 / .10); box-shadow: 0 8px 28px rgb(40 45 40 / .055); }
+    .hero-panel { background: #fffefa; }
+    .badge-bubblegum, .badge-pink-soft { background: #ead2ca; color: #53352f; }
+    button, .btn { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    button:hover, .btn:hover { filter: saturate(.88); }
+    .section-heading em { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero & Mode Selector -->
+    <header class="hero-panel">
+      <div class="hero-top-row">
+        <span class="badge badge-bubblegum" id="hero-kicker">
+          <i data-lucide="sparkles" width="14" height="14" aria-hidden="true"></i>
+          9ステップ 多段階分岐フローチャート診断
+        </span>
+        <span class="badge badge-grape-outline" id="mode-badge">小学生モード（ひらがな）</span>
+      </div>
+
+      <div>
+        <h1 class="display" id="hero-title">みらいの おしごと <em>ピタッと</em> しんだん！</h1>
+        <p class="hero-subtitle" id="hero-subtitle">
+          みんなとワイワイ派？ひとり集中派？「つくる・しらべる・ささえる」や「デジタル・しぜん・しゃかい」、すきなじゅぎょうまで、9つのしつもんで あなたの かがやく みらいを みつけよう！
+        </p>
+      </div>
+
+      <div class="mode-controls">
+        <div class="segmented-group" role="group" aria-label="診断モード切り替え">
+          <button type="button" class="seg-btn mode-elem" id="btn-mode-elem" aria-pressed="true" onclick="switchMode('elem')">
+            <i data-lucide="smile" width="18" height="18" aria-hidden="true"></i>
+            小学生モード（ひらがな）
+          </button>
+          <button type="button" class="seg-btn mode-junior" id="btn-mode-junior" aria-pressed="false" onclick="switchMode('junior')">
+            <i data-lucide="graduation-cap" width="18" height="18" aria-hidden="true"></i>
+            中学生モード（教科・進路連動）
+          </button>
+        </div>
+
+        <div class="status-strip">
+          <span class="badge badge-sky-fill" id="progress-pill">ステップ 1 / 9</span>
+          <button type="button" class="btn btn-ghost" id="btn-reset-quiz" onclick="handleResetClick(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            はじめから
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Workspace: Left Quiz/Result + Right Interactive Flowchart & Live Meters -->
+    <section class="workspace-grid" aria-label="診断とフローチャート">
+      <!-- Left Column -->
+      <div id="main-stage-col">
+        <!-- Quiz Container -->
+        <article class="card quiz-card" id="quiz-panel">
+          <div class="progress-header">
+            <span class="step-counter" id="step-label">しつもん 1 / 9</span>
+            <div class="branch-trail" id="branch-trail">
+              <span class="trail-chip">スタート地点</span>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" id="progress-bar-wrap">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="question-box" id="question-box">
+            <h2 class="section-heading" id="question-title">読み込み中…</h2>
+            <p class="question-hint" id="question-hint"></p>
+          </div>
+
+          <div class="options-list" id="options-list" role="group" aria-label="選択肢"></div>
+
+          <div class="quiz-footer">
+            <button type="button" class="btn btn-quiet" id="btn-prev-step" onclick="goPrevStep()" disabled>
+              <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+              <span id="prev-btn-label">ひとつ前にもどる</span>
+            </button>
+            <span class="badge badge-pink-soft" id="branch-hint-badge">こたえをえらぶと、つぎのルートに分かれるよ！</span>
+          </div>
+        </article>
+
+        <!-- Result Container (hidden until completion or manual preview) -->
+        <div class="result-shell" id="result-panel" hidden>
+          <article class="result-hero-card">
+            <div class="result-top">
+              <div style="display: flex; align-items: center; gap: var(--space-md);">
+                <div class="result-icon-pill" id="result-icon-box">
+                  <i data-lucide="award" width="32" height="32" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <span class="badge badge-bubblegum" id="result-tag">あなたに ピタッと！</span>
+                  <h2 class="section-heading" id="result-title" style="margin-top: var(--space-xs);"></h2>
+                </div>
+              </div>
+              <div class="match-score-pill">
+                <span class="match-score-label" id="match-label">ぴったり度</span>
+                <span class="match-score-val" id="match-score">95%</span>
+              </div>
+            </div>
+
+            <p class="result-summary" id="result-desc"></p>
+
+            <div class="branch-trail" id="result-path-badges"></div>
+
+            <div>
+              <h3 class="subhead" id="jobs-heading" style="margin-bottom: var(--space-sm);">おすすめの みらいの おしごと（3つ）</h3>
+              <div class="jobs-grid" id="result-jobs"></div>
+            </div>
+
+            <div class="pathway-box" id="pathway-box">
+              <h3 class="subhead" id="pathway-heading">教科・進路アドバイス</h3>
+              <div class="pathway-grid" id="pathway-grid"></div>
+            </div>
+
+            <div class="quiz-footer">
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                <button type="button" class="btn btn-primary" onclick="restartFromResult()">
+                  <i data-lucide="sparkles" width="16" height="16" aria-hidden="true"></i>
+                  <span id="retry-label">もういちど しんだんする</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="exportResultText()">
+                  <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+                  <span id="export-label">結果を保存する</span>
+                </button>
+              </div>
+              <span class="inline-toast" id="save-toast" hidden>
+                <i data-lucide="check-circle" width="14" height="14" aria-hidden="true"></i>
+                <span id="save-toast-text">保存しました！</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- 6-Axis Aptitude Chart Card -->
+          <article class="card card-sky">
+            <h3 class="section-heading" id="chart-heading" style="margin-bottom: var(--space-md);">あなたの <em>6つの</em> 未来パワー</h3>
+            <div class="aptitude-list" id="result-aptitude-bars"></div>
+          </article>
+
+          <!-- Runner-ups -->
+          <article class="card card-grape">
+            <h3 class="section-heading" id="runner-heading" style="margin-bottom: var(--space-xs);">ほかにも かがやく！第2・第3のタイプ</h3>
+            <p class="question-hint" id="runner-sub" style="margin-bottom: var(--space-md);">カードをタッチすると、そのタイプのくわしい内容もみられるよ。</p>
+            <div class="runner-grid" id="runner-grid"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Multi-Stage Flowchart & Real-time Aptitude Preview -->
+      <aside class="side-stack" aria-label="フローチャートとリアルタイム分析">
+        <section class="card card-sky">
+          <div class="flowchart-header">
+            <h2 class="section-heading" id="flow-heading">多段階分岐 <em>フローチャート</em></h2>
+            <span class="badge badge-pink-soft" id="flow-node-count">全18分岐ポイント</span>
+          </div>
+          <p class="question-hint" id="flow-subtitle" style="margin: var(--space-xs) 0 var(--space-md) 0;">
+            いま進んでいる道がピンクに光るよ。通ってきた丸をおすと、そのしつもんに もどれるよ！
+          </p>
+
+          <div class="flowchart-legend" style="margin-bottom: var(--space-sm);">
+            <span><span class="legend-dot dot-visited"></span><span id="leg-visited">通った道</span></span>
+            <span><span class="legend-dot dot-current"></span><span id="leg-current">いまここ</span></span>
+            <span><span class="legend-dot dot-branch"></span><span id="leg-branch">つぎの分岐</span></span>
+            <span><span class="legend-dot dot-idle"></span><span id="leg-idle">ほかのルート</span></span>
+          </div>
+
+          <div class="flowchart-viewport" id="flowchart-viewport">
+            <svg class="flowchart-svg" id="flowchart-svg" viewBox="0 0 580 700" role="img" aria-label="9段階分岐診断フローチャート"></svg>
+          </div>
+
+          <div class="node-inspector" id="node-inspector" style="margin-top: var(--space-md);">
+            <strong id="inspector-title">フローチャート・ガイド</strong>
+            <span id="inspector-body">各ステップのノードをクリックすると、その分岐の質問テーマを確認できます。</span>
+            <div id="inspector-action"></div>
+          </div>
+        </section>
+
+        <section class="card card-grape">
+          <div class="flowchart-header" style="margin-bottom: var(--space-md);">
+            <h2 class="section-heading" id="live-meter-heading">リアルタイム 適性メーター</h2>
+            <span class="badge badge-grape-outline" id="live-meter-tag">回答ごとに変化</span>
+          </div>
+          <div class="aptitude-list" id="live-aptitude-bars"></div>
+        </section>
+      </aside>
+    </section>
+
+    <!-- Saved History & 12 Career Encyclopedia -->
+    <section class="card full-width-section" aria-label="診断のきろくと12タイプ図鑑">
+      <div class="flowchart-header">
+        <div>
+          <h2 class="section-heading" id="history-heading">しんだん の <em>きろく</em></h2>
+          <p class="question-hint" id="history-sub">これまでに診断した結果がここにたまるよ（小学生・中学生モード両方の比較もOK！）</p>
+        </div>
+        <button type="button" class="btn btn-quiet" id="btn-clear-history" onclick="handleClearHistory(this)" hidden>
+          きろくを消す
+        </button>
+      </div>
+
+      <div id="history-container"></div>
+
+      <div style="padding-top: var(--space-md);">
+        <div class="flowchart-header" style="margin-bottom: var(--space-md);">
+          <div>
+            <h2 class="section-heading" id="catalog-heading">12のみらい <em>お仕事</em> 図鑑</h2>
+            <p class="question-hint" id="catalog-sub">気になる分野でしぼりこんで、どんな仕事があるか のぞいてみよう！</p>
+          </div>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="分野フィルター" style="margin-bottom: var(--space-lg);">
+          <button type="button" class="chip-btn" aria-pressed="true" onclick="filterCatalog('all', this)" id="flt-all">ぜんぶ (12)</button>
+          <button type="button" class="chip-btn" aria-pressed="false" onclick="filterCatalog('digital', this)" id="flt-digital">デジタル・IT</button>
+          <button type="button" class="chip-btn" aria-pressed="false" onclick="filterCatalog('nature', this)" id="flt-nature">しぜん・科学</button>
+          <button type="button" class="chip-btn" aria-pressed="false" onclick="filterCatalog('society', this)" id="flt-society">しゃかい・くらし</button>
+          <button type="button" class="chip-btn" aria-pressed="false" onclick="filterCatalog('create', this)" id="flt-create">つくる</button>
+          <button type="button" class="chip-btn" aria-pressed="false" onclick="filterCatalog('research', this)" id="flt-research">しらべる</button>
+          <button type="button" class="chip-btn" aria-pressed="false" onclick="filterCatalog('support', this)" id="flt-support">ささえる</button>
+        </div>
+
+        <div class="card-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. UI COPY DICTIONARY (Elementary Mode vs Junior High Mode)
+    // =========================================================================
+    const UI_COPY = {
+      elem: {
+        kicker: `9ステップ たのしい分岐フローチャート`,
+        modeBadge: `小学生モード（やさしいひらがな）`,
+        heroTitle: `みらいの おしごと <em>ピタッと</em> しんだん！`,
+        heroSubtitle: `みんなとワイワイ派？ひとり集中派？「つくる・しらべる・ささえる」や「デジタル・しぜん・しゃかい」、すきな じゅぎょう から、9つの しつもんで あなたの かがやく みらいを みつけよう！`,
+        resetBtn: `はじめから`,
+        resetArm: `もう1回おすとリセット！`,
+        prevBtn: `ひとつ前にもどる`,
+        branchHint: `こたえをえらぶと、つぎの ルートに わかれるよ！`,
+        stepPrefix: `しつもん`,
+        progressPill: `ステップ`,
+        resultTag: `あなたに ピタッと！`,
+        matchLabel: `ぴったり度`,
+        jobsHeading: `おすすめの みらいの おしごと（3つ）`,
+        pathwayHeading: `すてきな 強み ＆ きょうから できる チャレンジ！`,
+        retryLabel: `もういちど しんだんする`,
+        exportLabel: `結果を保存する`,
+        chartHeading: `あなたの <em>6つの</em> 未来パワー`,
+        runnerHeading: `ほかにも かがやく！第2・第3のタイプ`,
+        runnerSub: `カードを タッチすると、その タイプの くわしい ないようも みられるよ。`,
+        flowHeading: `多段階分岐 <em>フローチャート</em>`,
+        flowCount: `全18分岐ポイント`,
+        flowSubtitle: `いま すすんでいる 道が ピンクに 光るよ。通ってきた 丸を おすと、その しつもんに もどれるよ！`,
+        legVisited: `通った道`,
+        legCurrent: `いまここ`,
+        legBranch: `つぎの分岐`,
+        legIdle: `ほかのルート`,
+        liveMeterHeading: `リアルタイム 適性メーター`,
+        liveMeterTag: `えらぶたびに ぐんぐん動く！`,
+        historyHeading: `しんだん の <em>きろく</em>`,
+        historySub: `これまでに しんだんした けっかが ここに たまるよ。`,
+        clearHistory: `きろくを 消す`,
+        clearHistoryArm: `ほんとうに 消す？`,
+        emptyHistory: `まだ しんだんの きろくは ないよ。9つの しつもんに こたえて、1つめの バッジを ゲットしよう！`,
+        catalogHeading: `12の みらい <em>お仕事</em> 図鑑`,
+        catalogSub: `きになる 分野を おして、どんな おしごとが あるか のぞいてみよう！`,
+        fltAll: `ぜんぶ (12)`,
+        fltDigital: `デジタル・IT`,
+        fltNature: `しぜん・かがく`,
+        fltSociety: `しゃかい・くらし`,
+        fltCreate: `つくる`,
+        fltResearch: `しらべる`,
+        fltSupport: `ささえる`,
+        axes: [
+          { key: `create`, label: `つくる力（そうぞう・くふう）`, cls: `fill-1` },
+          { key: `research`, label: `しらべる力（はっけん・なぜ？）`, cls: `fill-2` },
+          { key: `people`, label: `つなぐ力（なかま・つたえる）`, cls: `fill-3` },
+          { key: `support`, label: `ささえる力（やさしさ・まもる）`, cls: `fill-4` },
+          { key: `digital`, label: `デジタル力（IT・パズル思考）`, cls: `fill-5` },
+          { key: `nature`, label: `しぜん・リアル力（生き物・現場）`, cls: `fill-6` }
+        ]
+      },
+      junior: {
+        kicker: `9段階 多角分岐キャリアフローチャート`,
+        modeBadge: `中学生モード（教科・進路連動）`,
+        heroTitle: `未来のキャリア <em>多角診断</em> ナビ`,
+        heroSubtitle: `対人/一人作業・行動タイプ（創造/探究/支援）・領域（デジタル/自然/社会）・得意教科を9ステップの多段階分岐で分析。適職タイプと高校・進路ステップまで提案します。`,
+        resetBtn: `最初からやり直す`,
+        resetArm: `もう一度クリックでリセット`,
+        prevBtn: `1つ前の設問に戻る`,
+        branchHint: `選択に応じて次の設問が専門ルートへ分岐します`,
+        stepPrefix: `設問`,
+        progressPill: `Step`,
+        resultTag: `ベストマッチ適職タイプ`,
+        matchLabel: `適性マッチ度`,
+        jobsHeading: `おすすめの専門職・キャリア例（3選）`,
+        pathwayHeading: `得意教科・高校学科イメージ・探究アクション`,
+        retryLabel: `もう一度診断する`,
+        exportLabel: `診断レポートを保存`,
+        chartHeading: `あなたの <em>6軸</em> 適性プロフィール`,
+        runnerHeading: `ポテンシャルが高い第2・第3の適職タイプ`,
+        runnerSub: `カードをクリックすると、該当タイプの詳細と進路情報へ切り替わります。`,
+        flowHeading: `多段階分岐 <em>フローチャート</em>`,
+        flowCount: `全18分岐ノード`,
+        flowSubtitle: `回答に応じてルートがピンクに点灯します。通過済みのノードをクリックするとやり直し可能です。`,
+        legVisited: `通過済み`,
+        legCurrent: `現在の設問`,
+        legBranch: `分岐候補`,
+        legIdle: `別ルート`,
+        liveMeterHeading: `リアルタイム適性バランス`,
+        liveMeterTag: `回答に連動`,
+        historyHeading: `診断 <em>履歴アーカイブ</em>`,
+        historySub: `モードごとの診断履歴を保存。自分の適性の変化や別ルートとの比較に活用できます。`,
+        clearHistory: `履歴をクリア`,
+        clearHistoryArm: `クリックで全削除確定`,
+        emptyHistory: `まだ診断履歴がありません。まずは9つの分岐設問に回答して、あなたのキャリアプロフィールを作成しましょう。`,
+        catalogHeading: `12の未来キャリア <em>フィールド図鑑</em>`,
+        catalogSub: `関心のある領域やアクションから、関連する仕事と進路のつながりを探索できます。`,
+        fltAll: `すべて (12)`,
+        fltDigital: `デジタル・情報`,
+        fltNature: `自然・サイエンス`,
+        fltSociety: `社会・人文・福祉`,
+        fltCreate: `つくる（創造）`,
+        fltResearch: `調べる（探究）`,
+        fltSupport: `支える（支援）`,
+        axes: [
+          { key: `create`, label: `創造・デザイン力（企画・構築）`, cls: `fill-1` },
+          { key: `research`, label: `探究・分析力（論理・仮説検証）`, cls: `fill-2` },
+          { key: `people`, label: `対人・発信力（協働・表現）`, cls: `fill-3` },
+          { key: `support`, label: `支援・共感力（ケア・貢献）`, cls: `fill-4` },
+          { key: `digital`, label: `デジタル・IT力（情報・システム）`, cls: `fill-5` },
+          { key: `nature`, label: `自然・フィールド力（実地・生態）`, cls: `fill-6` }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. MULTI-STAGE BRANCHING FLOWCHART NODES (18 Nodes, 9 Steps per Run)
+    // =========================================================================
+    const NODES = {
+      q1: {
+        id: `q1`,
+        step: 1,
+        pos: { x: 290, y: 36, w: 184, h: 40 },
+        shortElem: `Q1 なかま派？ひとり派？`,
+        shortJunior: `Q1 活動スタイル`,
+        elem: {
+          title: `おやすみの日や じゆう時間、どんな すごしかたが いちばん ワクワクする？`,
+          hint: `さいしょの 分かれ道だよ！ピンとくる ものを えらんでね。`
+        },
+        junior: {
+          title: `部活や学校行事、自主学習などで、最も力が発揮できる活動スタイルは？`,
+          hint: `第1分岐：対人ワーク派か、一人集中ワーク派かによって次の設問が変わります。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `みんなとワイワイ派`,
+            trailJunior: `対人・チーム志向`,
+            elemTitle: `友だちや チームのみんなと わいわい 協力するのが すき！`,
+            elemDesc: `おしゃべりしたり、みんなで アイデアを 出しあう 時間が たのしい。`,
+            juniorTitle: `仲間と議論したり、チームで役割分担して進めるのが好き`,
+            juniorDesc: `人の反応を見ながら工夫したり、協力して大きな目標を達成するタイプ。`,
+            next: `q2_people`,
+            weights: { people: 3, solo: 0, support: 1 }
+          },
+          {
+            key: `B`,
+            trailElem: `ひとりコツコツ派`,
+            trailJunior: `一人集中志向`,
+            elemTitle: `ひとりで しずかに コツコツ 集中して とりくむのが すき！`,
+            elemDesc: `自分のペースで、気がすむまで とことん こだわるのが とくい。`,
+            juniorTitle: `一人の空間で集中して作業したり、自分のペースで深掘りするのが好き`,
+            juniorDesc: `自分の興味に没頭し、納得いくまで試行錯誤や分析を続けるタイプ。`,
+            next: `q2_solo`,
+            weights: { solo: 3, people: 0, research: 1, create: 1 }
+          },
+          {
+            key: `C`,
+            trailElem: `どちらもバランス派`,
+            trailJunior: `ハイブリッド志向`,
+            elemTitle: `ひとりで 考えたあと、みんなと 見せあうのが すき！`,
+            elemDesc: `集中する 時間と、みんなで 話す 時間の どっちも 大事にしたい。`,
+            juniorTitle: `一人で企画や下調べをした上で、チームに提案・共有するのが好き`,
+            juniorDesc: `個人の集中力とチームワークを場面に応じて使い分けられるタイプ。`,
+            next: `q2_flex`,
+            weights: { people: 2, solo: 2, create: 1 }
+          }
+        ]
+      },
+
+      // --- STEP 2 BRANCHES ---
+      q2_people: {
+        id: `q2_people`,
+        step: 2,
+        pos: { x: 102, y: 112, w: 158, h: 40 },
+        shortElem: `Q2A チームでのやくわり`,
+        shortJunior: `Q2A チーム役割`,
+        elem: {
+          title: `みんなで なにかを するとき、あなたは どんな「やくわり」が おおいかな？`,
+          hint: `みんなとワイワイ派の あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `グループワークやクラス企画の中で、自然と担うことが多い役割はどれですか？`,
+          hint: `対人ルート分岐：コミュニケーションのスタイルを深掘りします。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `まとめ・リーダー役`,
+            trailJunior: `進行・リーダー`,
+            elemTitle: `「こうしよう！」と みんなを まとめる リーダー役`,
+            elemDesc: `まえに立って 進行したり、意見（いけん）を まとめるのが とくい。`,
+            juniorTitle: `全体の方向性を示し、メンバーの意見をまとめるリーダー・進行役`,
+            juniorDesc: `目標設定やプレゼン、チーム全体の推進力を高めるタイプ。`,
+            next: `q3`,
+            weights: { people: 3, society: 2, create: 1 }
+          },
+          {
+            key: `B`,
+            trailElem: `きき役・サポート役`,
+            trailJunior: `調整・サポート`,
+            elemTitle: `こまっている 子に 声をかける きき役・おたすけ役`,
+            elemDesc: `みんなの きもちに 気づいて、やさしく フォローするのが すき。`,
+            juniorTitle: `周囲の小さな変化に気づき、困っている人をフォローする調整・支援役`,
+            juniorDesc: `傾聴力や共感力を活かして、安心できる雰囲気をつくるタイプ。`,
+            next: `q3`,
+            weights: { people: 2, support: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `ひらめき・発表役`,
+            trailJunior: `アイデア・発信`,
+            elemTitle: `おもしろい アイデアを 出したり 発表して もりあげる役`,
+            elemDesc: `たのしい くふうを 思いついて、みんなを えがおに したい！`,
+            juniorTitle: `ユニークなアイデアを提案し、分かりやすく発信・プレゼンする役`,
+            juniorDesc: `表現力や企画力で周囲のワクワクを引き出すタイプ。`,
+            next: `q3`,
+            weights: { people: 2, create: 2, digital: 1 }
+          }
+        ]
+      },
+
+      q2_solo: {
+        id: `q2_solo`,
+        step: 2,
+        pos: { x: 290, y: 112, w: 158, h: 40 },
+        shortElem: `Q2B ひとりムチュウ`,
+        shortJunior: `Q2B 没頭スタイル`,
+        elem: {
+          title: `ひとりの 時間で「あっという間に 時間が たってた！」となるのは どんなとき？`,
+          hint: `ひとりコツコツ派の あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `一人で取り組んでいるとき、最も時間を忘れて没頭してしまうのはどんな作業ですか？`,
+          hint: `一人集中ルート分岐：集中力の向かう先を深掘りします。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `手をうごかして制作`,
+            trailJunior: `制作・クリエイティブ`,
+            elemTitle: `えをかいたり、工作・ブロック・動画で 作品を つくるとき`,
+            elemDesc: `頭の中の イメージを かたちに するのが たまらない！`,
+            juniorTitle: `イラスト・動画・プログラム・工作など、作品やプロダクトを作り込むとき`,
+            juniorDesc: `細部までデザインや品質を磨き上げる職人肌のクリエイティブタイプ。`,
+            next: `q3`,
+            weights: { solo: 2, create: 3 }
+          },
+          {
+            key: `B`,
+            trailElem: `ずかん・実験で探究`,
+            trailJunior: `調査・観察・探究`,
+            elemTitle: `ずかんや 本を よんだり、ふしぎな ことを とことん しらべるとき`,
+            elemDesc: `「なんで こうなるんだろう？」の 答えが みつかると スッキリ！`,
+            juniorTitle: `図鑑・専門書・データ・実験を通じて、原理や背景を徹底的に調べるとき`,
+            juniorDesc: `仮説を立てて根拠を集めるのが楽しいリサーチャー・研究者タイプ。`,
+            next: `q3`,
+            weights: { solo: 2, research: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `パズル・仕組み攻略`,
+            trailJunior: `論理・システム構築`,
+            elemTitle: `むずかしい パズルや 謎とき、ゲームの しくみを こうりゃくするとき`,
+            elemDesc: `ルールや 手順を 考えて クリアするのが だいすき！`,
+            juniorTitle: `数学パズルやプログラミングのバグ取りなど、論理的な仕組みを攻略するとき`,
+            juniorDesc: `複雑な条件を整理して最適解を導き出すロジカルタイプ。`,
+            next: `q3`,
+            weights: { solo: 2, digital: 3, research: 1 }
+          }
+        ]
+      },
+
+      q2_flex: {
+        id: `q2_flex`,
+        step: 2,
+        pos: { x: 478, y: 112, w: 158, h: 40 },
+        shortElem: `Q2C バランスくふう`,
+        shortJunior: `Q2C 協働スタイル`,
+        elem: {
+          title: `ひとりタイムと みんなタイムを つなぐとき、どれが いちばん しっくりくる？`,
+          hint: `バランス派の あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `個人の作業とチームでの連携をつなぐとき、自分の強みが最も生きるのはどれですか？`,
+          hint: `ハイブリッドルート分岐：両方の強みのつなぎ方を確認します。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `設計図をつくって共有`,
+            trailJunior: `設計・構成プランニング`,
+            elemTitle: `じぶんで まとめた アイデアや 設計図を、みんなに 見せて 動かす`,
+            elemDesc: `計画を たてて 形にするのが ワクワクする！`,
+            juniorTitle: `自分で企画書やプロトタイプを作り、チームの意見を取り入れて形にする`,
+            juniorDesc: `アイデアの設計と周囲への提案を両立できるプランナータイプ。`,
+            next: `q3`,
+            weights: { create: 2, people: 1, solo: 1, digital: 1 }
+          },
+          {
+            key: `B`,
+            trailElem: `調べてわかりやすく伝える`,
+            trailJunior: `情報整理・解説`,
+            elemTitle: `しずかに しらべた 大事な じょうほうを、わかりやすく みんなに 伝える`,
+            elemDesc: `「なるほど！」と 言ってもらえると うれしい！`,
+            juniorTitle: `専門知識や調査データを分かりやすく整理して、周囲に伝えて役立てる`,
+            juniorDesc: `リサーチ力と発信力をつなぐコミュニケータータイプ。`,
+            next: `q3`,
+            weights: { research: 2, people: 2, society: 1 }
+          },
+          {
+            key: `C`,
+            trailElem: `裏方でしっかり支える`,
+            trailJunior: `環境整備・バックサポート`,
+            elemTitle: `みんなが 動きやすいように、ひとりで じゅんびや 道具をととのえる`,
+            elemDesc: `チームが スムーズに すすむと 達成感（たっせいかん）が ある！`,
+            juniorTitle: `チームが力を発揮できるよう、裏方でスケジュールや環境を整える`,
+            juniorDesc: `一人作業の丁寧さでチーム全体を支える縁の下の力持ちタイプ。`,
+            next: `q3`,
+            weights: { support: 3, solo: 1, people: 1 }
+          }
+        ]
+      },
+
+      // --- STEP 3: ACTION TYPE ---
+      q3: {
+        id: `q3`,
+        step: 3,
+        pos: { x: 290, y: 188, w: 198, h: 40 },
+        shortElem: `Q3 つくる/しらべる/ささえる`,
+        shortJunior: `Q3 行動の軸`,
+        elem: {
+          title: `この3つの うち、いちばん「やってみたい！」と 心がおどるのは どれ？`,
+          hint: `つぎは 3つの 大きな ルートに わかれるよ！`
+        },
+        junior: {
+          title: `社会や仕事に関わるうえで、最もやりがいを感じそうなアクションはどれですか？`,
+          hint: `第3分岐：「つくる」「調べる」「支える」の3大キャリア軸へ分岐します。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `つくるタイプ`,
+            trailJunior: `創造（つくる）軸`,
+            elemTitle: `ゼロから あたらしい ものや アイデアを「つくる」`,
+            elemDesc: `え・ゲーム・建物・イベントなど、世の中に 新しい ワクワクを 生みだしたい！`,
+            juniorTitle: `ゼロから新しい価値・作品・仕組みを「つくる（創造・開発）」`,
+            juniorDesc: `デザイン、ものづくり、プログラミング、企画プロデュースなどに直結する軸。`,
+            next: `q4_create`,
+            weights: { create: 3 }
+          },
+          {
+            key: `B`,
+            trailElem: `しらべるタイプ`,
+            trailJunior: `探究（調べる）軸`,
+            elemTitle: `「なぜ？」「どうなってる？」の ひみつを「しらべる」`,
+            elemDesc: `実験・観察・データ分析で、だれも知らない 本当のことを 見つけたい！`,
+            juniorTitle: `謎や課題の原因を解き明かし、真理や法則を「調べる（探究・分析）」`,
+            juniorDesc: `科学実験、データ分析、市場調査、ジャーナリズムなどに直結する軸。`,
+            next: `q4_research`,
+            weights: { research: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `ささえるタイプ`,
+            trailJunior: `支援（支える）軸`,
+            elemTitle: `こまっている 人や みんなの 毎日を「ささえる」`,
+            elemDesc: `ありがとうと 言われたり、だれかの 安心や 元気を まもりたい！`,
+            juniorTitle: `人や社会の課題に寄り添い、暮らしや成長を「支える（支援・保全）」`,
+            juniorDesc: `医療・福祉、教育、環境保全、安全・セキュリティなどに直結する軸。`,
+            next: `q4_support`,
+            weights: { support: 3 }
+          }
+        ]
+      },
+
+      // --- STEP 4 BRANCHES ---
+      q4_create: {
+        id: `q4_create`,
+        step: 4,
+        pos: { x: 102, y: 264, w: 158, h: 40 },
+        shortElem: `Q4A なにをつくる？`,
+        shortJunior: `Q4A 創造の対象`,
+        elem: {
+          title: `「つくる」なら、どんな ものを 生みだしてみたい？`,
+          hint: `つくるルートの あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `「つくる」の中でも、特にどんな表現・プロダクトに強く惹かれますか？`,
+          hint: `創造ルート詳細分岐：視覚・空間・プログラム・言葉のどれに近いか選びます。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `デザイン・かたち`,
+            trailJunior: `ビジュアル・空間設計`,
+            elemTitle: `かっこいい・かわいい 絵や デザイン、建物（たてもの）`,
+            elemDesc: `色や かたちを くふうして、人の心を うごかす ものを つくりたい。`,
+            juniorTitle: `グラフィック・UI・空間・建築など、見た目と使いやすさを設計するデザイン`,
+            juniorDesc: `美術や感性、使い手の視点が活きるクリエイティブ領域。`,
+            next: `q5`,
+            weights: { create: 3, sub_art: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `うごく仕組み・ゲーム`,
+            trailJunior: `システム・プログラム`,
+            elemTitle: `プログラムで 動く ゲーム・ロボット・便利な アプリ`,
+            elemDesc: `じぶんが 作った しくみが ピタッと 動く瞬間が さいこう！`,
+            juniorTitle: `ゲーム・アプリ・AIやロボットなど、論理と技術で動く仕組みの開発`,
+            juniorDesc: `エンジニアリングや数学的思考が活きる開発領域。`,
+            next: `q5`,
+            weights: { create: 2, digital: 3, sub_math: 2 }
+          },
+          {
+            key: `C`,
+            trailElem: `おはなし・企画`,
+            trailJunior: `ストーリー・企画編集`,
+            elemTitle: `みんなが ドキドキする おはなし・動画・イベントの 企画`,
+            elemDesc: `言葉や おと、ストーリーで 世界中の 人を たのしませたい！`,
+            juniorTitle: `映像・記事・イベント企画など、ストーリーや体験を編集して届ける制作`,
+            juniorDesc: `国語力やコミュニケーション、社会トレンドへの関心が活きるメディア領域。`,
+            next: `q5`,
+            weights: { create: 2, people: 2, society: 2, sub_hum: 2 }
+          }
+        ]
+      },
+
+      q4_research: {
+        id: `q4_research`,
+        step: 4,
+        pos: { x: 290, y: 264, w: 158, h: 40 },
+        shortElem: `Q4B どうしらべる？`,
+        shortJunior: `Q4B 探究アプローチ`,
+        elem: {
+          title: `「しらべる」とき、どんな 方法（ほうほう）が いちばん すき？`,
+          hint: `しらべるルートの あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `課題や謎を調べるとき、どのアプローチが最も自分に合っていると感じますか？`,
+          hint: `探究ルート詳細分岐：実験・データ・フィールド取材のどの手法が好みか確認します。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `実験・かんさつ`,
+            trailJunior: `実験・観察アプローチ`,
+            elemTitle: `じっさいに 実験（じっけん）したり、虫めがねで じっくり かんさつ！`,
+            elemDesc: `「こうしたら どうなる？」を 自分の手で たしかめたい。`,
+            juniorTitle: `実験室や自然の現場で仮説を立て、観察・実験を繰り返して検証する`,
+            juniorDesc: `理科的な好奇心と粘り強さが光る自然科学アプローチ。`,
+            next: `q5`,
+            weights: { research: 3, nature: 2, sub_sci: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `データ・数字くらべ`,
+            trailJunior: `データ・文献分析`,
+            elemTitle: `グラフや 数字、たくさんの データを くらべて 法則（ほうそく）を みつける`,
+            elemDesc: `バラバラの じょうほうから 答えの ヒントを さがすのが とくい！`,
+            juniorTitle: `統計データや過去の記録を解析し、パターンや未来の予測を導き出す`,
+            juniorDesc: `数学・情報的な分析力が武器になるデータサイエンスアプローチ。`,
+            next: `q5`,
+            weights: { research: 3, digital: 2, sub_math: 2 }
+          },
+          {
+            key: `C`,
+            trailElem: `インタビュー・取材`,
+            trailJunior: `取材・社会調査`,
+            elemTitle: `人に お話を きいたり、まちを 歩いて ヒミツを 取材（しゅざい）する`,
+            elemDesc: `人の きもちや しゃかいの できごとを ふかく 知りたい！`,
+            juniorTitle: `当事者へのインタビューや歴史・社会背景の調査から本質に迫る`,
+            juniorDesc: `人文・社会科学やジャーナリズムにつながるリサーチアプローチ。`,
+            next: `q5`,
+            weights: { research: 2, people: 2, society: 2, sub_hum: 2 }
+          }
+        ]
+      },
+
+      q4_support: {
+        id: `q4_support`,
+        step: 4,
+        pos: { x: 478, y: 264, w: 158, h: 40 },
+        shortElem: `Q4C だれをささえる？`,
+        shortJunior: `Q4C 支援フィールド`,
+        elem: {
+          title: `「ささえる」なら、どんな 場面で だれかの 力（ちから）に なりたい？`,
+          hint: `ささえるルートの あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `「支える」働き方の中で、どんな対象や場面での貢献に最もやりがいを感じますか？`,
+          hint: `支援ルート詳細分岐：健康安全・教育育成・仕組みの守護のどこに惹かれるか確認します。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `いのち・元気をまもる`,
+            trailJunior: `医療・福祉・安全`,
+            elemTitle: `人や 動物の「けんこう」や「いのち・安全」を 守りたい！`,
+            elemDesc: `けがや びょうきの 人に よりそって、元気に したい。`,
+            juniorTitle: `医療・看護・福祉・防災など、人や生き物の命と健康を直接守る`,
+            juniorDesc: `人の痛みや自然への優しさがダイレクトに役立つ領域。`,
+            next: `q5`,
+            weights: { support: 3, people: 1, sub_sci: 1 }
+          },
+          {
+            key: `B`,
+            trailElem: `「わかった！」を応援`,
+            trailJunior: `教育・育成・コーチ`,
+            elemTitle: `だれかの「できた！」「わかった！」を いっしょに よろこびたい！`,
+            elemDesc: `わかりやすく おしえたり、がんばる 人を 応援（おうえん）するのが すき。`,
+            juniorTitle: `先生やコーチのように、誰かの学びや成長・挑戦を伴走して応援する`,
+            juniorDesc: `伝える力と相手の可能性を信じる力が活きる育成領域。`,
+            next: `q5`,
+            weights: { support: 2, people: 3, society: 1 }
+          },
+          {
+            key: `C`,
+            trailElem: `くらしやITを守る`,
+            trailJunior: `システム・社会インフラ`,
+            elemTitle: `パソコンの トラブルを 直したり、まちの 便利な しくみを 守りたい！`,
+            elemDesc: `みんなが あんしんして 使えるように 裏で しっかり チェックしたい。`,
+            juniorTitle: `ITシステムやセキュリティ、街のインフラを陰から支えてトラブルを防ぐ`,
+            juniorDesc: `正確な作業とトラブル解決力が社会を守る技術支援領域。`,
+            next: `q5`,
+            weights: { support: 2, digital: 2, solo: 1 }
+          }
+        ]
+      },
+
+      // --- STEP 5: DOMAIN FIELD ---
+      q5: {
+        id: `q5`,
+        step: 5,
+        pos: { x: 290, y: 340, w: 198, h: 40 },
+        shortElem: `Q5 すきな世界`,
+        shortJunior: `Q5 関心領域`,
+        elem: {
+          title: `これから だいぼうけん するなら、どの ステージ（世界）が いちばん きになる？`,
+          hint: `つぎは 3つの ステージ（デジタル / しぜん / しゃかい）に わかれるよ！`
+        },
+        junior: {
+          title: `将来活躍する舞台として、最も興味と関心が湧くフィールドはどれですか？`,
+          hint: `第5分岐：「デジタル」「自然」「社会」の3つのフィールド専門質問へ進みます。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `デジタルの世界`,
+            trailJunior: `デジタル・テクノロジー領域`,
+            elemTitle: `パソコン・スマホ・AI・ロボットが かつやくする「デジタル」の世界`,
+            elemDesc: `あたらしい テクノロジーや インターネットの しくみに ワクワクする！`,
+            juniorTitle: `AI・プログラミング・Web・最新ガジェットが動く「デジタル」領域`,
+            juniorDesc: `情報技術やデータ、デジタルクリエイティブが中心の成長分野。`,
+            next: `q6_digital`,
+            weights: { digital: 3 }
+          },
+          {
+            key: `B`,
+            trailElem: `しぜん・地球の世界`,
+            trailJunior: `自然・サイエンス領域`,
+            elemTitle: `どうぶつ・しょくぶつ・海・宇宙が ひろがる「しぜん・地球」の世界`,
+            elemDesc: `生き物の ふしぎや、地球・宇宙の 壮大な ナゾに 心がおどる！`,
+            juniorTitle: `生命科学・地球環境・気象・宇宙・農業に関わる「自然・サイエンス」領域`,
+            juniorDesc: `生き物や地球環境、フィールドワークや実験科学が中心の分野。`,
+            next: `q6_nature`,
+            weights: { nature: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `しゃかい・まちの世界`,
+            trailJunior: `社会・カルチャー領域`,
+            elemTitle: `まち・お店・ニュース・文化・人と人が つながる「しゃかい」の世界`,
+            elemDesc: `世の中の しくみや 人との つながり、くらしを もっと よくしたい！`,
+            juniorTitle: `経済・文化・まちづくり・メディア・福祉など人が交わる「社会」領域`,
+            juniorDesc: `人間関係や地域課題、カルチャーやビジネスが中心の分野。`,
+            next: `q6_society`,
+            weights: { society: 3 }
+          }
+        ]
+      },
+
+      // --- STEP 6 BRANCHES ---
+      q6_digital: {
+        id: `q6_digital`,
+        step: 6,
+        pos: { x: 102, y: 416, w: 158, h: 40 },
+        shortElem: `Q6A デジタルでなにする？`,
+        shortJunior: `Q6A IT専門志向`,
+        elem: {
+          title: `デジタルの世界で、あなたが チャレンジしてみたいのは どれ？`,
+          hint: `デジタル・ステージを えらんだ あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `デジタル・IT領域の中で、特に専門性を高めてみたいテーマはどれですか？`,
+          hint: `デジタル領域深掘り：開発・デザイン・セキュリティ/データの方向性を探ります。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `コード・AIづくり`,
+            trailJunior: `プログラミング・AI`,
+            elemTitle: `プログラミングで ゲームや AIの プログラムを くみたてる`,
+            elemDesc: `思いどおりに キャラクターや ロボットを うごかしたい！`,
+            juniorTitle: `アルゴリズムやAIモデルを設計し、ソフトやアプリを実装する`,
+            juniorDesc: `エンジニア・AI開発者としての適性がグッと高まります。`,
+            next: `q7`,
+            weights: { digital: 3, create: 2, solo: 1 }
+          },
+          {
+            key: `B`,
+            trailElem: `みやすい画面・CG`,
+            trailJunior: `UI/UX・デジタル表現`,
+            elemTitle: `だれでも つかいやすい 画面や、かっこいい 3D・イラストを つくる`,
+            elemDesc: `デジタルと アートを あわせて みんなを おどろかせたい！`,
+            juniorTitle: `人が直感的に使いやすいUIデザインや3DCG・インタラクティブ表現を作る`,
+            juniorDesc: `テクノロジーと人の感性をつなぐデザイン思考が光ります。`,
+            next: `q7`,
+            weights: { digital: 2, create: 3, people: 1 }
+          },
+          {
+            key: `C`,
+            trailElem: `データ分析・まもる`,
+            trailJunior: `データ分析・サイバー防衛`,
+            elemTitle: `データの ヒミツを 読みといたり、わるい ウイルスから みんなを守る`,
+            elemDesc: `正確な 分析や セキュリティで ネットの世界を あんぜんにしたい！`,
+            juniorTitle: `ビッグデータの解析で未来を予測したり、サイバー攻撃から社会を守る`,
+            juniorDesc: `情報リテラシーと探究心・サポート精神が活きる分野です。`,
+            next: `q7`,
+            weights: { digital: 2, research: 2, support: 2 }
+          }
+        ]
+      },
+
+      q6_nature: {
+        id: `q6_nature`,
+        step: 6,
+        pos: { x: 290, y: 416, w: 158, h: 40 },
+        shortElem: `Q6B しぜんでなにする？`,
+        shortJunior: `Q6B 自然専門志向`,
+        elem: {
+          title: `しぜんや 生き物と かかわるとき、いちばん 心がおどるのは どれ？`,
+          hint: `しぜん・ステージを えらんだ あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `自然・サイエンス領域の中で、特に深く関わってみたいテーマはどれですか？`,
+          hint: `自然領域深掘り：保護ケア・研究解明・環境デザインの方向性を探ります。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `生き物とふれあう・守る`,
+            trailJunior: `生物保全・動物医療`,
+            elemTitle: `動物や 植物の おせわをして、いのちや 森を まもる`,
+            elemDesc: `生き物の きもちに よりそって、げんきに そだてたい！`,
+            juniorTitle: `動物や森林の生態を守り、ケアや保護活動（獣医・レンジャー等）を行う`,
+            juniorDesc: `生き物への愛情とフィールドでの行動力が強みになります。`,
+            next: `q7`,
+            weights: { nature: 3, support: 3 }
+          },
+          {
+            key: `B`,
+            trailElem: `地球・宇宙のナゾ解明`,
+            trailJunior: `基礎科学・宇宙地球研究`,
+            elemTitle: `望遠鏡や けんび鏡で、地球や 宇宙・天気の ナゾを ときあかす`,
+            elemDesc: `まだ 発見されていない 新しい しくみを 見つけたい！`,
+            juniorTitle: `観測データや実験を通じて、宇宙・気象・生命のメカニズムを解明する`,
+            juniorDesc: `研究者・サイエンティストへの適性が大きく伸びます。`,
+            next: `q7`,
+            weights: { nature: 3, research: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `しぜんと暮らす街・食`,
+            trailJunior: `エコ建築・スマート農業`,
+            elemTitle: `しぜんの 力（太陽・木・土）を いかして、建物や おいしい 食をつくる`,
+            elemDesc: `地球に やさしい エコな くらしを アイデアで つくりたい！`,
+            juniorTitle: `自然エネルギーや木材、スマート農業を活かして持続可能な街や食を設計する`,
+            juniorDesc: `自然とものづくり・最新技術を掛け合わせる実践派です。`,
+            next: `q7`,
+            weights: { nature: 2, create: 3, society: 1 }
+          }
+        ]
+      },
+
+      q6_society: {
+        id: `q6_society`,
+        step: 6,
+        pos: { x: 478, y: 416, w: 158, h: 40 },
+        shortElem: `Q6C しゃかいでなにする？`,
+        shortJunior: `Q6C 社会専門志向`,
+        elem: {
+          title: `まちや しゃかいの 中で、あなたが「もっと よくしたい！」と思うのは どれ？`,
+          hint: `しゃかい・ステージを えらんだ あなたへの しつもんだよ！`
+        },
+        junior: {
+          title: `社会・カルチャー領域の中で、特に問題意識や興味を強く持つテーマはどれですか？`,
+          hint: `社会領域深掘り：表現カルチャー・報道調査・街と人の支援の方向性を探ります。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `文化・おたのしみ発信`,
+            trailJunior: `メディア・企画ビジネス`,
+            elemTitle: `みんなが 笑顔になる お店・イベント・エンタメや ニュースを 届ける`,
+            elemDesc: `ワクワクする 体験や 正しい じょうほうを たくさんの人に 伝えたい！`,
+            juniorTitle: `メディア・エンタメ・商品企画を通じて、新しい文化や価値を社会に届ける`,
+            juniorDesc: `トレンドを読む力と企画・発信力が活きる分野です。`,
+            next: `q7`,
+            weights: { society: 3, create: 2, people: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `歴史・ルール・心理`,
+            trailJunior: `社会構造・国際・心理`,
+            elemTitle: `世界の くらしや 歴史（れきし）、人の 心の しくみを くわしく 知る`,
+            elemDesc: `「なんで 世の中は こうなってるの？」を 調べて まとめたい！`,
+            juniorTitle: `国際情勢・経済・法律・歴史・心理学などから社会課題の本質を分析する`,
+            juniorDesc: `社会リサーチやコンサルティング、報道などにつながる知的好奇心です。`,
+            next: `q7`,
+            weights: { society: 3, research: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `みんなが安心のまち`,
+            trailJunior: `教育・福祉・地域デザイン`,
+            elemTitle: `子どもから おとしよりまで、だれもが 安心できる まちや 学校をつくる`,
+            elemDesc: `人と 人が たすけあえる あたたかい しゃかいを 支えたい！`,
+            juniorTitle: `教育・医療福祉・行政・まちづくりを通じて、誰もが安心して暮らせる社会を支える`,
+            juniorDesc: `人への共感力と地域への貢献心が強く表れる分野です。`,
+            next: `q7`,
+            weights: { society: 3, support: 3, people: 2 }
+          }
+        ]
+      },
+
+      // --- STEP 7: FAVORITE SUBJECT ---
+      q7: {
+        id: `q7`,
+        step: 7,
+        pos: { x: 290, y: 492, w: 198, h: 40 },
+        shortElem: `Q7 すきな じゅぎょう`,
+        shortJunior: `Q7 得意・関心教科`,
+        elem: {
+          title: `学校の じゅぎょうで、いちばん すき！または これから がんばりたいのは どれ？`,
+          hint: `えらんだ きょうか に あわせて、つぎの しつもんが かわるよ！`
+        },
+        junior: {
+          title: `学校の教科の中で、得意・または今後さらに伸ばしたいと思う教科グループはどれですか？`,
+          hint: `第7分岐：得意教科に連動した学習アプローチ・進路志向の設問へ分岐します。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `さんすう・パソコン`,
+            trailJunior: `数学・技術/情報系`,
+            elemTitle: `さんすう・パソコン（数や パズル・プログラミング）`,
+            elemDesc: `けいさんや 論理（ろんり）クイズが スッキリ とけると うれしい！`,
+            juniorTitle: `数学・技術/情報（論理的思考・データ処理・プログラミング）`,
+            juniorDesc: `理数系・情報系高校や工学・データサイエンス進路と強く連動します。`,
+            next: `q8_math`,
+            weights: { digital: 2, research: 1, sub_math: 3 }
+          },
+          {
+            key: `B`,
+            trailElem: `りか・せいかつ（自然）`,
+            trailJunior: `理科・自然科学系`,
+            elemTitle: `りか・せいかつ（実験・生き物・ほしや 天気）`,
+            elemDesc: `しぜんの ふしぎや 実験が だーいすき！`,
+            juniorTitle: `理科（物理・化学・生物・地学の実験や自然現象の探究）`,
+            juniorDesc: `理数科・農林水産・医療保健・理工系進路と強く連動します。`,
+            next: `q8_science`,
+            weights: { nature: 2, research: 2, sub_sci: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `こくご・しゃかい・英語`,
+            trailJunior: `国語・社会・英語系`,
+            elemTitle: `こくご・しゃかい・えいご（読書・まち探検・ことば）`,
+            elemDesc: `おはなしを よんだり、世界の ことや 人と 話すのが すき！`,
+            juniorTitle: `国語・社会・英語（言語表現・歴史公民・国際コミュニケーション）`,
+            juniorDesc: `普通科文系・国際教養・法学経済・メディア教育進路と連動します。`,
+            next: `q8_humanities`,
+            weights: { society: 2, people: 2, sub_hum: 3 }
+          },
+          {
+            key: `D`,
+            trailElem: `ずこう・おんがく・たいいく`,
+            trailJunior: `美術・音楽・保体・家庭系`,
+            elemTitle: `ずこう・おんがく・たいいく・かていか（つくる・うごく）`,
+            elemDesc: `えや 工作、スポーツ、りょうり など、体や センスを つかうのが すき！`,
+            juniorTitle: `美術・音楽・保健体育・家庭（創作表現・身体活動・生活デザイン）`,
+            juniorDesc: `美術デザイン系・音楽・スポーツ科学・生活福祉系進路と連動します。`,
+            next: `q8_creative`,
+            weights: { create: 2, nature: 1, support: 1, sub_art: 3 }
+          }
+        ]
+      },
+
+      // --- STEP 8 BRANCHES (SUBJECT & PATHWAY LINKED) ---
+      q8_math: {
+        id: `q8_math`,
+        step: 8,
+        pos: { x: 72, y: 568, w: 128, h: 40 },
+        shortElem: `Q8A さんすう・IT`,
+        shortJunior: `Q8A 数学・情報`,
+        elem: {
+          title: `さんすうや パソコンの 力を つかって、どんな ことが できたら カッコいい？`,
+          hint: `さんすう・ITルート！あともう少しで 結果が でるよ。`
+        },
+        junior: {
+          title: `数学や情報の力を将来につなげるなら、どの探究・進路イメージに一番惹かれますか？`,
+          hint: `数学・情報系分岐：理論探究・システム開発・経済分析の方向性を見極めます。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `ゲームやアプリ開発`,
+            trailJunior: `情報工学・ソフトウェア`,
+            elemTitle: `プログラムを 組んで、すごい ゲームや アプリを うみだす！`,
+            elemDesc: `じぶんの 頭の中の 世界を コンピュータで うごかしたい。`,
+            juniorTitle: `情報科・工業情報系でプログラミングやAI開発を専門的に学ぶ`,
+            juniorDesc: `アプリ・ゲーム・AIエンジニアなど開発の最前線へつながる進路。`,
+            next: `q9`,
+            weights: { digital: 3, create: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `データで未来よそく`,
+            trailJunior: `データ科学・理数探究`,
+            elemTitle: `データや グラフを よみといて、未来の ニュースや 天気を ぴったり あてる！`,
+            elemDesc: `数字の なかに かくれた ヒミツを 見つけたい。`,
+            juniorTitle: `普通科理数系・SSH校などで統計・データサイエンス・研究を深める`,
+            juniorDesc: `データサイエンティストや研究者・アクチュアリーにつながる進路。`,
+            next: `q9`,
+            weights: { research: 3, digital: 2 }
+          },
+          {
+            key: `C`,
+            trailElem: `みんなが便利な設計`,
+            trailJunior: `建築・UX・社会システム`,
+            elemTitle: `数字や 計算を つかって、あんぜんな 建物や 便利な サービスを 設計する！`,
+            elemDesc: `みんなの くらしが スムーズになる しくみを つくりたい。`,
+            juniorTitle: `数理的センスを活かし、建築・都市工学やUXデザイン分野へ進む`,
+            juniorDesc: `論理とデザイン・社会貢献を掛け合わせる進路。`,
+            next: `q9`,
+            weights: { create: 2, society: 2, support: 1 }
+          }
+        ]
+      },
+
+      q8_science: {
+        id: `q8_science`,
+        step: 8,
+        pos: { x: 217, y: 568, w: 128, h: 40 },
+        shortElem: `Q8B りか・自然`,
+        shortJunior: `Q8B 理科・自然`,
+        elem: {
+          title: `りかの 力を つかって、どんな フシギや しごとを やってみたい？`,
+          hint: `りか・自然ルート！あともう少しで 結果が でるよ。`
+        },
+        junior: {
+          title: `理科への関心を高校以降の進路に結びつけるなら、どの分野に一番ワクワクしますか？`,
+          hint: `理科・自然科学系分岐：研究・医療生命・環境フィールドの進路を見極めます。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `大発見する研究者`,
+            trailJunior: `理数科・基礎科学研究`,
+            elemTitle: `けんきゅう室や 宇宙ステーションで、せかいを かえる 大発見をする！`,
+            elemDesc: `実験と 観察を つづけて、あたらしい 科学を つくりたい。`,
+            juniorTitle: `理数科や理系大学を目指し、物理・化学・宇宙・生物の研究者を目指す`,
+            juniorDesc: `科学技術の発展を支えるサイエンティスト進路。`,
+            next: `q9`,
+            weights: { research: 3, nature: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `いのちを救う医療`,
+            trailJunior: `医療・看護・生命科学`,
+            elemTitle: `お医者さんや 動物のお医者さん、おくすりの 研究で いのちを 救う！`,
+            elemDesc: `生物の からだの しくみを 学んで、だれかを 元気に したい。`,
+            juniorTitle: `生物・化学を強みに、医学・薬学・看護・獣医・臨床工学など医療系へ進む`,
+            juniorDesc: `科学的知識で直接命や健康を支えるメディカル進路。`,
+            next: `q9`,
+            weights: { support: 3, nature: 1, society: 1 }
+          },
+          {
+            key: `C`,
+            trailElem: `自然・科学のおもしろさ伝達`,
+            trailJunior: `環境保全・科学教育`,
+            elemTitle: `生き物や 地球を まもったり、科学の おもしろさを みんなに 伝える！`,
+            elemDesc: `自然の中で うごきながら、子どもたちや 地域と かかわりたい。`,
+            juniorTitle: `農業・環境系学科や科学館・教育分野で、自然保全や科学の面白さを伝える`,
+            juniorDesc: `フィールドワークとコミュニケーションを活かす進路。`,
+            next: `q9`,
+            weights: { nature: 2, people: 2, support: 1 }
+          }
+        ]
+      },
+
+      q8_humanities: {
+        id: `q8_humanities`,
+        step: 8,
+        pos: { x: 363, y: 568, w: 128, h: 40 },
+        shortElem: `Q8C ことば・社会`,
+        shortJunior: `Q8C 文系・国際`,
+        elem: {
+          title: `ことばや しゃかいの 力を つかって、どんな かつやくを してみたい？`,
+          hint: `こくご・しゃかい・英語ルート！あともう少しだよ。`
+        },
+        junior: {
+          title: `国語・社会・英語の力を伸ばした先で、どのような進路・学びを深めたいですか？`,
+          hint: `文系・国際系分岐：メディア表現・国際経済調査・教育福祉の進路を見極めます。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `物語・番組を伝える`,
+            trailJunior: `メディア・国際教養`,
+            elemTitle: `本・動画・ニュースで、世界中の 人に ワクワクや 真実を とどける！`,
+            elemDesc: `わかりやすく 魅力的な ことばで、人の 心を うごかしたい。`,
+            juniorTitle: `国際教養やメディア・文学系で、編集・報道・グローバル発信力を磨く`,
+            juniorDesc: `プロデューサー、記者、翻訳・国際ビジネスにつながる進路。`,
+            next: `q9`,
+            weights: { create: 2, people: 2, society: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `社会や歴史を解き明かす`,
+            trailJunior: `法・経済・人文探究`,
+            elemTitle: `世の中の ルールや 歴史を しらべて、みんなが すみやすい 社会を 考える！`,
+            elemDesc: `社会の ナゾや データを 分析して よい アイデアを 出したい。`,
+            juniorTitle: `法学・経済学・心理学・歴史学などを学び、社会課題や政策を分析する`,
+            juniorDesc: `社会リサーチャー、コンサルタント、公務員・法律家につながる進路。`,
+            next: `q9`,
+            weights: { research: 3, society: 2 }
+          },
+          {
+            key: `C`,
+            trailElem: `先生・相談サポーター`,
+            trailJunior: `教育・心理福祉系`,
+            elemTitle: `学校の 先生や スクールカウンセラーみたいに、人によりそって 支える！`,
+            elemDesc: `ひとりひとりの 良さを みつけて 応援する 存在に なりたい。`,
+            juniorTitle: `教育学部や社会福祉・心理系を目指し、人と社会を支える専門職になる`,
+            juniorDesc: `教員、心理士、福祉・地域コーディネーターにつながる進路。`,
+            next: `q9`,
+            weights: { support: 3, people: 3, society: 1 }
+          }
+        ]
+      },
+
+      q8_creative: {
+        id: `q8_creative`,
+        step: 8,
+        pos: { x: 508, y: 568, w: 128, h: 40 },
+        shortElem: `Q8D アート・体`,
+        shortJunior: `Q8D 実技・芸術`,
+        elem: {
+          title: `アートや からだの 力を つかって、どんな すごい ことを してみたい？`,
+          hint: `ずこう・おんがく・たいいくルート！あともう少しだよ。`
+        },
+        junior: {
+          title: `美術・音楽・体育・家庭の得意分野を将来に活かすなら、どの進路が理想的ですか？`,
+          hint: `実技・芸術系分岐：デジタルデザイン・空間エコ造形・スポーツ健康支援を見極めます。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `デジタルアート・ゲーム美術`,
+            trailJunior: `デザイン・デジタル表現`,
+            elemTitle: `タブレットや パソコンも つかって、ゲームや アニメの キャラ・デザインを作る！`,
+            elemDesc: `アートの センスと デジタルを くみあわせて かたちに したい。`,
+            juniorTitle: `美術・デザイン系コースや情報デザイン分野でデジタル創作を極める`,
+            juniorDesc: `ゲームクリエイター、UXデザイナー、映像作家につながる進路。`,
+            next: `q9`,
+            weights: { create: 3, digital: 2 }
+          },
+          {
+            key: `B`,
+            trailElem: `まち・ものづくり造形`,
+            trailJunior: `建築・クラフト・空間`,
+            elemTitle: `木や 土、しぜんの ざいりょうを つかって、おしゃれな お店や 公園を つくる！`,
+            elemDesc: `じっさいに さわれる 立体や 空間を つくるのが だいすき。`,
+            juniorTitle: `工業デザイン・建築科・工芸分野で、環境や暮らしに寄り添う空間を作る`,
+            juniorDesc: `建築家、プロダクトデザイナー、空間ビルダーにつながる進路。`,
+            next: `q9`,
+            weights: { create: 3, nature: 2, society: 1 }
+          },
+          {
+            key: `C`,
+            trailElem: `健康・スポーツ・食で応援`,
+            trailJunior: `スポーツ科学・栄養福祉`,
+            elemTitle: `スポーツや おいしい ごはん、からだの ケアで みんなを 元気に する！`,
+            elemDesc: `体を うごかす たのしさや 健康の だいじさを 届けたい。`,
+            juniorTitle: `体育・健康科学・栄養・看護系で、人の身体と心のコンディションを支える`,
+            juniorDesc: `トレーナー、理学療法士、管理栄養士、体育教員につながる進路。`,
+            next: `q9`,
+            weights: { support: 3, people: 2, nature: 1 }
+          }
+        ]
+      },
+
+      // --- STEP 9: FINAL MISSION ---
+      q9: {
+        id: `q9`,
+        step: 9,
+        pos: { x: 290, y: 644, w: 198, h: 40 },
+        shortElem: `Q9 さいごのミッション！`,
+        shortJunior: `Q9 最終価値観`,
+        elem: {
+          title: `さいごの しつもん！未来の 大きなプロジェクトで、あなたが「いちばん やりがいを かんじる」のは どれ？`,
+          hint: `これを えらぶと、あなたに ピッタリの 未来タイプが きまるよ！`
+        },
+        junior: {
+          title: `最終設問：未来社会を変える大きなプロジェクトに参加するなら、どの役割に最も誇りを感じますか？`,
+          hint: `これまでの全分岐スコアと掛け合わせて、12のキャリアタイプから最適解を算出します。`
+        },
+        options: [
+          {
+            key: `A`,
+            trailElem: `おどろきの新アイデアを形に`,
+            trailJunior: `イノベーション創造`,
+            elemTitle: `だれも 見たことがない「おどろきの 新アイデア」を 自分の手で かたちに する！`,
+            elemDesc: `アイデアマン・つくり手として 世の中を ワクワクさせたい。`,
+            juniorTitle: `誰も見たことがないプロダクトや表現を生み出し、人の心を動かす役割`,
+            juniorDesc: `クリエイティブ・開発系タイプへの決定力を高めます。`,
+            next: `result`,
+            weights: { create: 3 }
+          },
+          {
+            key: `B`,
+            trailElem: `むずかしいナゾを解き明かす`,
+            trailJunior: `真理・データ解明`,
+            elemTitle: `だれにも 解けなかった「むずかしい ナゾ」の こたえを 見つけだす！`,
+            elemDesc: `はっけん者・しりたがり博士として 真実に たどりつきたい。`,
+            juniorTitle: `複雑な原因やデータを解き明かし、確かな根拠と解決策を示す役割`,
+            juniorDesc: `リサーチ・サイエンス・分析系タイプへの決定力を高めます。`,
+            next: `result`,
+            weights: { research: 3 }
+          },
+          {
+            key: `C`,
+            trailElem: `笑顔と安心を守る`,
+            trailJunior: `人・地球の守護`,
+            elemTitle: `こまっている 人や 生き物が「たすかった！ありがとう！」と 笑顔に なるのを 見る！`,
+            elemDesc: `やさしい ヒーロー・サポーターとして みんなの そばに いたい。`,
+            juniorTitle: `人や自然の安全・健康・成長を間近で支え、安心な未来を守る役割`,
+            juniorDesc: `医療・福祉・自然保全・教育サポート系への決定力を高めます。`,
+            next: `result`,
+            weights: { support: 3 }
+          },
+          {
+            key: `D`,
+            trailElem: `みんなをつないで動かす`,
+            trailJunior: `共創ナビゲート`,
+            elemTitle: `バラバラの 得意を もつ 仲間を つないで、チームみんなで 成功（せいこう）させる！`,
+            elemDesc: `つなぎ役・ナビゲーターとして おおきな ゆめを 実現したい。`,
+            juniorTitle: `異なる専門性を持つ仲間や社会をつなぎ、プロジェクト全体を成功に導く役割`,
+            juniorDesc: `コミュニケーション・プロデュース・教育ナビ系への決定力を高めます。`,
+            next: `result`,
+            weights: { people: 3, society: 1 }
+          }
+        ]
+      }
+    };
+
+    // Visual Flow Edges (Parent -> Child) for the SVG Flowchart
+    const FLOW_EDGES = [
+      { from: `q1`, to: `q2_people` },
+      { from: `q1`, to: `q2_solo` },
+      { from: `q1`, to: `q2_flex` },
+      { from: `q2_people`, to: `q3` },
+      { from: `q2_solo`, to: `q3` },
+      { from: `q2_flex`, to: `q3` },
+      { from: `q3`, to: `q4_create` },
+      { from: `q3`, to: `q4_research` },
+      { from: `q3`, to: `q4_support` },
+      { from: `q4_create`, to: `q5` },
+      { from: `q4_research`, to: `q5` },
+      { from: `q4_support`, to: `q5` },
+      { from: `q5`, to: `q6_digital` },
+      { from: `q5`, to: `q6_nature` },
+      { from: `q5`, to: `q6_society` },
+      { from: `q6_digital`, to: `q7` },
+      { from: `q6_nature`, to: `q7` },
+      { from: `q6_society`, to: `q7` },
+      { from: `q7`, to: `q8_math` },
+      { from: `q7`, to: `q8_science` },
+      { from: `q7`, to: `q8_humanities` },
+      { from: `q7`, to: `q8_creative` },
+      { from: `q8_math`, to: `q9` },
+      { from: `q8_science`, to: `q9` },
+      { from: `q8_humanities`, to: `q9` },
+      { from: `q8_creative`, to: `q9` }
+    ];
+
+    // =========================================================================
+    // 3. 12 CAREER ARCHETYPES (Dual-Mode Copy + Multi-Axis Vector)
+    // =========================================================================
+    const ARCHETYPES = [
+      {
+        id: `digital_creator`,
+        icon: `gamepad-2`,
+        domain: `digital`,
+        action: `create`,
+        vector: { solo: 3, people: 1, create: 5, research: 2, support: 1, digital: 5, nature: 0, society: 1, sub_math: 3, sub_art: 3 },
+        elem: {
+          name: `デジタル・クリエイター`,
+          tagline: `あそび心と プログラミングで せかいを ワクワクさせる！`,
+          desc: `じぶんの 頭の中に うかんだ イメージを、ゲームや アプリ・3Dアニメーションとして うごかせる すばらしい 才能（さいのう）の もちぬし！集中して コツコツ つくりあげる 力が ピカイチだよ。`,
+          jobs: [
+            { title: `ゲームクリエイター`, desc: `たのしい ゲームの キャラや ルール、ステージを つくる おしごと。` },
+            { title: `アプリ・ロボットかいはつ`, desc: `くらしが べんりに なる スマホアプリや ロボットを プログラムで うごかすよ。` },
+            { title: `CG・アニメデザイナー`, desc: `えいがや ゲームの すごい 3D映像や エフェクトを つくるよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `ずこう・さんすう・パソコン` },
+            { label: `きょうの チャレンジ`, val: `スクラッチ（Scratch）や おえかきアプリで 小さな ミニゲームを 1つつくってみよう！` }
+          ]
+        },
+        junior: {
+          name: `デジタル・クリエイティブエンジニア`,
+          tagline: `技術と表現力を掛け合わせ、新しい体験を実装する創造者`,
+          desc: `論理的思考とクリエイティブの感性を高い次元で両立できるタイプです。ゲーム、メタバース、Webアプリ、映像表現など、デジタル空間で「人が夢中になる体験」をゼロから設計・開発する分野で圧倒的な力を発揮します。`,
+          jobs: [
+            { title: `ゲームプログラマー / ディレクター`, desc: `ゲームエンジンを用いて物理挙動や演出、操作感を作り込む開発職。` },
+            { title: `フルスタック・アプリ開発者`, desc: `便利なWebサービスやスマートフォンアプリを設計から実装まで手がける。` },
+            { title: `3DCG・VFXアーティスト`, desc: `映像・広告・VR空間のリアルな質感やモーショングラフィックスを制作する。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `数学・情報・美術` },
+            { label: `高校・進路イメージ`, val: `普通科（理系/情報）・工業科（情報技術）・美術デザイン系` },
+            { label: `おすすめの探究アクション`, val: `UnityやHTML/JSで簡単なWebゲームや3Dモデル制作に挑戦してみよう` }
+          ]
+        }
+      },
+      {
+        id: `ai_scientist`,
+        icon: `cpu`,
+        domain: `digital`,
+        action: `research`,
+        vector: { solo: 4, people: 1, create: 2, research: 5, support: 1, digital: 5, nature: 1, society: 1, sub_math: 5, sub_sci: 2 },
+        elem: {
+          name: `AI・データたんけん博士`,
+          tagline: `数字と プログラムで 未来の ヒミツを ときあかす！`,
+          desc: `バラバラの じょうほうや 数字を くらべて、「なるほど！こういう ルールなんだ！」と 見つけるのが だいすきな きみ。AI（人工知能）を そだてたり、未来を ぴたりと よそくする 頭脳派ヒーローだよ！`,
+          jobs: [
+            { title: `AIエンジニア`, desc: `人間みたいに 考えたり 会話したりする かしこい AIを つくる おしごと。` },
+            { title: `データサイエンティスト`, desc: `たくさんの データを しらべて、お店の 人気商品や 天気を よそくするよ。` },
+            { title: `宇宙・気象シミュレーター`, desc: `スーパーコンピュータで 台風や ロケットの うごきを けいさんするよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `さんすう・りか・パソコン` },
+            { label: `きょうの チャレンジ`, val: `好きな スポーツ選手や お店の 売上データを グラフに まとめてみよう！` }
+          ]
+        },
+        junior: {
+          name: `AI・データサイエンティスト`,
+          tagline: `数理とデータ解析で社会・産業の最適解を導く頭脳`,
+          desc: `複雑な事象をデータや数式で整理し、論理的に仮説検証を進める力が際立っています。機械学習モデルの構築やビッグデータ解析を通じて、医療・ビジネス・気候予測などあらゆる領域の意思決定を進化させるスペシャリスト適性です。`,
+          jobs: [
+            { title: `AI・機械学習エンジニア`, desc: `画像認識や生成AIのアルゴリズムを研究・開発し社会に組み込む。` },
+            { title: `データサイエンティスト`, desc: `統計学とプログラミングで巨大データからビジネスや社会課題の法則を発見する。` },
+            { title: `クオンツ / 数理アナリスト`, desc: `金融・交通・エネルギーなどの複雑なシステムを数理モデルで最適化する。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `数学・情報・理科` },
+            { label: `高校・進路イメージ`, val: `理数科・普通科（理系・SSH校）・大学 情報理工/データサイエンス学部` },
+            { label: `おすすめの探究アクション`, val: `Pythonでの統計グラフ作成や情報オリンピック・統計グラフコンクールに挑戦` }
+          ]
+        }
+      },
+      {
+        id: `ux_designer`,
+        icon: `palette`,
+        domain: `digital`,
+        action: `create`,
+        vector: { solo: 1, people: 4, create: 5, research: 2, support: 2, digital: 4, nature: 0, society: 3, sub_art: 4, sub_hum: 2 },
+        elem: {
+          name: `つかいやすさ・UXデザイナー`,
+          tagline: `人と デジタルを やさしく つなぐ アイデアめいじん！`,
+          desc: `「こうすれば だれでも 迷わず つかえるな！」と、つかう人の きもちに なって 工夫（くふう）できる あなた。デザインと やさしさで、世の中の アプリや 道具を もっと すてきに 変えられるよ！`,
+          jobs: [
+            { title: `UI/UXデザイナー`, desc: `スマホや ゲームの 画面を、見やすくて 押しやすい デザインに するよ。` },
+            { title: `デジタルプランナー`, desc: `「こんな サービスが あったら みんな 喜ぶな！」を チームで 企画するよ。` },
+            { title: `ユニバーサルデザイン設計`, desc: `おとしよりや 子ども、だれもが つかいやすい 機器を デザインするよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `ずこう・こくご・パソコン` },
+            { label: `きょうの チャレンジ`, val: `学校の プリントや おしらせを「もっと 見やすくするなら？」と 工夫してみよう！` }
+          ]
+        },
+        junior: {
+          name: `UX・コミュニケーションデザイナー`,
+          tagline: `共感力とデザイン思考で人とテクノロジーをつなぐ設計士`,
+          desc: `「使う人の視点」に立って課題を発見し、わかりやすいインターフェースや体験（UX）に落とし込む力に優れています。ITの知識だけでなく、人の心理や美意識・伝え方のバランス感覚が最大の武器になります。`,
+          jobs: [
+            { title: `UI/UXデザイナー`, desc: `アプリやWebサービスの画面設計・導線設計を行い、心地よい操作体験を作る。` },
+            { title: `プロダクトマネージャー`, desc: `エンジニアや営業と連携し「顧客が本当に欲しい製品」の企画を牽引する。` },
+            { title: `インクルーシブデザイナー`, desc: `多様な人々へのインタビューを通じて誰もが使いやすい社会サービスを設計する。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `美術・情報・国語` },
+            { label: `高校・進路イメージ`, val: `普通科（文理融合）・デザイン科・大学 情報デザイン/メディア学部` },
+            { label: `おすすめの探究アクション`, val: `学校の案内ポスターやWebページの使いやすさを改善するリデザイン企画` }
+          ]
+        }
+      },
+      {
+        id: `cyber_guardian`,
+        icon: `shield-check`,
+        domain: `digital`,
+        action: `support`,
+        vector: { solo: 2, people: 3, create: 1, research: 3, support: 5, digital: 5, nature: 0, society: 2, sub_math: 3 },
+        elem: {
+          name: `サイバー・デジタルまもり隊`,
+          tagline: `ITの トラブルを ピタッと 解決！みんなの 安心ガードマン`,
+          desc: `ルールを きちんと 守る 正義感と、デジタルの しくみを 見ぬく 冷静（れいせい）さを もっているよ。インターネットの わるい ウイルスから 学校や 会社を まもる たのもしい 存在だ！`,
+          jobs: [
+            { title: `セキュリティエンジニア`, desc: `サイバーこうげきや ウイルスから 大切な データを まもる ネットの けいさつ官。` },
+            { title: `ITサポート・ヘルプデスク`, desc: `パソコンで こまっている 先生や おとなに やさしく やり方を おしえるよ。` },
+            { title: `ネットワーク管理（かんり）`, desc: `いつでも サクサク インターネットが つながるように しくみを 整えるよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `パソコン・さんすう・しゃかい` },
+            { label: `きょうの チャレンジ`, val: `パスワードの あんぜんな 作り方や ネットのマナーを 家族に おしえてあげよう！` }
+          ]
+        },
+        junior: {
+          name: `サイバーセキュリティ・ITサポーター`,
+          tagline: `正確な技術力と誠実さでデジタル社会の安全を守る盾`,
+          desc: `トラブルの兆候を素早く察知し、原因を切り分けて解決へ導く信頼感あふれるタイプです。企業や行政のネットワークをサイバー攻撃から守るホワイトハッカーや、IT導入に困る人を支える技術支援で不可欠な存在になります。`,
+          jobs: [
+            { title: `情報セキュリティスペシャリスト`, desc: `脆弱性診断や不正アクセス監視を行い、組織の重要インフラを防衛する。` },
+            { title: `クラウド・インフラエンジニア`, desc: `24時間止まらない安定したサーバー・ネットワーク基盤を設計・運用する。` },
+            { title: `ICT支援員・DXコンサルタント`, desc: `学校や地域企業のデジタル化に伴走し、トラブル対応と活用定着を支える。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `情報・技術・数学・社会` },
+            { label: `高校・進路イメージ`, val: `工業・情報系学科・高専・大学 情報セキュリティ/ネットワーク専攻` },
+            { label: `おすすめの探究アクション`, val: `ITパスポート試験の学習やCTF（セキュリティ競技）入門にチャレンジ` }
+          ]
+        }
+      },
+      {
+        id: `nature_scientist`,
+        icon: `microscope`,
+        domain: `nature`,
+        action: `research`,
+        vector: { solo: 4, people: 1, create: 1, research: 5, support: 1, digital: 1, nature: 5, society: 0, sub_sci: 5, sub_math: 2 },
+        elem: {
+          name: `しぜん・宇宙 サイエンティスト`,
+          tagline: `「なぜ？」を どこまでも おいかける 本格 けんきゅう者！`,
+          desc: `生き物・天気・ほし・地球の しくみに「どうして こうなるの？」と 目を キラキラさせる あなた。じっくり かんさつして 実験（じっけん）を くりかえす 姿は、まさに 未来の ノーベル賞（しょう）はかせ！`,
+          jobs: [
+            { title: `宇宙・天文学者`, desc: `おおきな 望遠鏡や 探査機で、とおい 惑星や 星の ひみつを しらべるよ。` },
+            { title: `海洋・生物研究者`, desc: `深海や ジャングルで まだ だれも 知らない 生き物や 薬の もとを 発見するよ。` },
+            { title: `気象予報士・地球研究者`, desc: `雲や 風の うごきを しらべて、正確な 天気よほうや 地震（じしん）研究を するよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `りか・さんすう` },
+            { label: `きょうの チャレンジ`, val: `毎日の 空の 雲や 虫の かんさつを、写真と メモで「自由研究ノート」に してみよう！` }
+          ]
+        },
+        junior: {
+          name: `自然・宇宙・ライフサイエンティスト`,
+          tagline: `仮説と実験・観察で生命や宇宙の真理に迫る研究者`,
+          desc: `目先の答えにとらわれず「なぜそうなるのか」という本質を根気強く探究できる才能です。生物学、海洋学、天文学、気象学、物理学など、自然界の未知のメカニズムを解き明かし、人類の知のフロンティアを広げる研究者適性です。`,
+          jobs: [
+            { title: `生物学・生命科学研究者`, desc: `細胞・遺伝子・生態系の仕組みを解明し、新薬開発や環境保全に貢献する。` },
+            { title: `天文学・宇宙科学研究者`, desc: `観測データや探査プロジェクトを通じて惑星・銀河の成り立ちを解き明かす。` },
+            { title: `気象・地球物理学研究者`, desc: `気候変動や地震・火山メカニズムを解析し、防災や未来予測に役立てる。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `理科（物理・化学・生物・地学）・数学・英語` },
+            { label: `高校・進路イメージ`, val: `理数科・SSH指定校・普通科理系・大学 理学部/農学部/薬学部` },
+            { label: `おすすめの探究アクション`, val: `科学の甲子園ジュニアや理科自由研究・科学館でのフィールド調査に参加` }
+          ]
+        }
+      },
+      {
+        id: `eco_builder`,
+        icon: `trees`,
+        domain: `nature`,
+        action: `create`,
+        vector: { solo: 2, people: 2, create: 5, research: 2, support: 2, digital: 1, nature: 5, society: 2, sub_art: 3, sub_sci: 3 },
+        elem: {
+          name: `エコ・フィールド ビルダー`,
+          tagline: `しぜんの 力を いかして 地球にやさしい 街や 食をつくる！`,
+          desc: `木や 土、太陽の 光など、しぜんの 恵（めぐ）みを つかって すてきな 建物や おいしい たべものを つくりたい あなた。手を うごかして リアルな 世界を かっこよく 変えていく パワーがあるよ！`,
+          jobs: [
+            { title: `エコ建築家（けんちくか）`, desc: `木を つかった あったかい 家や、ソーラー発電で うごく 未来の 建物を つくるよ。` },
+            { title: `スマート農家・フード開発`, desc: `おいしい 野菜や フルーツを 最新の 技術と しぜんの 力で 育てるよ。` },
+            { title: `ランドスケープデザイナー`, desc: `みんなが のんびり できる 緑いっぱいの 公園や まちを デザインするよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `りか・ずこう・かていか` },
+            { label: `きょうの チャレンジ`, val: `ペットボトルや ベランダで 野菜や 花を 育てたり、理想の 公園の えを かいてみよう！` }
+          ]
+        },
+        junior: {
+          name: `サステナブル建築・アグリクリエイター`,
+          tagline: `自然の恵みと造形力で持続可能な暮らしを設計する実践家`,
+          desc: `机上の空論ではなく、手触りのある素材や自然エネルギー・食糧生産といった「リアルな現場」で新しい価値を生み出す力があります。環境調和型の建築やランドスケープ、次世代農業（アグリテック）などで活躍できます。`,
+          jobs: [
+            { title: `環境建築家・都市デザイナー`, desc: `再生可能エネルギーや木質構造を活かした省エネ建築・緑豊かな都市を設計する。` },
+            { title: `アグリテック・スマート農業開発`, desc: `ドローンやセンサー技術と自然の知恵を融合させ、持続可能な食料生産を行う。` },
+            { title: `ランドスケープアーキテクト`, desc: `防災機能と自然の美しさを兼ね備えた公園・河川敷・地域空間をデザインする。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `美術・技術家庭・理科・数学` },
+            { label: `高校・進路イメージ`, val: `工業科（建築・土木）・農業系学科・普通科理系・大学 建築/環境/農学部` },
+            { label: `おすすめの探究アクション`, val: `地域の防災マップや緑化プランを考え、模型やスケッチで表現してみよう` }
+          ]
+        }
+      },
+      {
+        id: `animal_ranger`,
+        icon: `heart-handshake`,
+        domain: `nature`,
+        action: `support`,
+        vector: { solo: 2, people: 2, create: 1, research: 2, support: 5, digital: 0, nature: 5, society: 2, sub_sci: 3 },
+        elem: {
+          name: `アニマル・しぜん レンジャー`,
+          tagline: `動物や 森の いのちを まもる 地球の やさしい ヒーロー！`,
+          desc: `動物や 植物の 小さな サインに 気づける とっても やさしい 心の もちぬし。外で からだを うごかす パワーと、生き物を 思いやる 気持ちで、地球の 宝ものを 守っていくよ！`,
+          jobs: [
+            { title: `獣医師（じゅういし）・動物看護師`, desc: `ペットや 動物園の 動物たちが びょうきや ケガを したときに 助ける お医者さん。` },
+            { title: `自然保護官（パークレンジャー）`, desc: `国立公園や 森を 見まわって、めずらしい 生き物や 自然を まもるよ。` },
+            { title: `水族館・動物園の 飼育員`, desc: `動物たちの まいにちの ごはんや 健康チェックをして、お客さんに 魅力を 伝えるよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `りか・せいかつ・たいいく` },
+            { label: `きょうの チャレンジ`, val: `身近な 鳥や 植物の名前を 3つ おぼえて、なぜ そこに 住んでいるのか 調べてみよう！` }
+          ]
+        },
+        junior: {
+          name: `動物医療・自然環境レンジャー`,
+          tagline: `生き物への深い共感と行動力で自然・生命を守る守護者`,
+          desc: `言葉を持たない動物や自然環境の変化を敏感に感じ取り、現場で粘り強くケアと保全を行える資質です。獣医療や動物園・水族館の専門職、国立公園のレンジャーや森林・海洋保全の現場で大きく輝く適性です。`,
+          jobs: [
+            { title: `獣医師・動物看護スペシャリスト`, desc: `伴侶動物や産業動物、野生動物の診療・感染症予防・健康管理を担う。` },
+            { title: `自然保護官（レンジャー）`, desc: `国立公園や希少種生息地を巡回し、生態系の保全調査や自然解説を行う。` },
+            { title: `水族館・動物園 キュレーター`, desc: `飼育動物の繁殖研究や環境エンリッチメント（快適な環境づくり）を設計する。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `理科（生物・化学）・保健体育` },
+            { label: `高校・進路イメージ`, val: `普通科理系・農業/水産系学科・大学 獣医学/動物科学/環境保全学部` },
+            { label: `おすすめの探究アクション`, val: `地域の自然保護ボランティアや生き物調査イベントに参加してみよう` }
+          ]
+        }
+      },
+      {
+        id: `science_communicator`,
+        icon: `atom`,
+        domain: `nature`,
+        action: `research`,
+        vector: { solo: 1, people: 4, create: 2, research: 4, support: 2, digital: 1, nature: 4, society: 2, sub_sci: 3, sub_hum: 3 },
+        elem: {
+          name: `サイエンス・ナビゲーター`,
+          tagline: `科学や しぜんの 「すごい！」を みんなに 楽しく 伝える！`,
+          desc: `「ふしぎを 知ること」と「人に わかりやすく 教えること」の 両方が だいすきな きみ！むずかしい 科学の ハナシも、きみの 言葉なら みんなが「おもしろい！」と 夢中に なっちゃうよ。`,
+          jobs: [
+            { title: `サイエンスコミュニケーター`, desc: `科学館や イベントで 楽しい 実験ショーや 解説を する おしごと。` },
+            { title: `科学・自然番組ディレクター`, desc: `生き物や 宇宙の ドキュメンタリー動画・図鑑を わかりやすく つくるよ。` },
+            { title: `環境（かんきょう）アドバイザー`, desc: `エコの 知識を 学校や 会社に おしえて、みんなで 地球を まもる 活動を ひろげるよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `りか・こくご・しゃかい` },
+            { label: `きょうの チャレンジ`, val: `りかの じゅぎょうで おどろいた ことを、おうちの人に 1分間で 説明してみよう！` }
+          ]
+        },
+        junior: {
+          name: `サイエンス・コミュニケーター`,
+          tagline: `専門知と伝える力を架橋し、科学と社会をつなぐ翻訳者`,
+          desc: `理系的な探究心と文系的な表現力・対人力を併せ持つ希少なハイブリッドタイプです。難解な科学技術や環境問題を一般の人々や子どもたちに分かりやすく面白く届け、社会の理解と行動を促す架け橋になれます。`,
+          jobs: [
+            { title: `サイエンスコミュニケーター`, desc: `科学館・研究機関で実験ワークショップや展示企画を行い科学と市民をつなぐ。` },
+            { title: `科学ジャーナリスト / 映像制作`, desc: `最新テクノロジーや自然環境ドキュメンタリーを取材しメディアで発信する。` },
+            { title: `サステナビリティ推進（ESG）担当`, desc: `環境科学の知見をもとに企業や自治体の脱炭素・循環型企画を推進する。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `理科・国語・英語` },
+            { label: `高校・進路イメージ`, val: `普通科（理系・文理融合）・国際科学系・大学 科学技術社会/理学部` },
+            { label: `おすすめの探究アクション`, val: `理科の実験や環境ニュースを解説するスライド・ポスター発表を作ってみよう` }
+          ]
+        }
+      },
+      {
+        id: `media_producer`,
+        icon: `clapperboard`,
+        domain: `society`,
+        action: `create`,
+        vector: { solo: 1, people: 4, create: 5, research: 2, support: 1, digital: 2, nature: 0, society: 5, sub_hum: 4, sub_art: 3 },
+        elem: {
+          name: `ストーリー・エンタメ プロデューサー`,
+          tagline: `ワクワクする 企画や ものがたりで みんなの 心を うごかす！`,
+          desc: `人が よろこぶ 顔を 思いうかべながら、おもしろい イベントや 動画・おはなしを 考えるのが 大得意！トレンドに びんかんで、グループの 空気を パッと 明るくする アイデアメーカーだよ。`,
+          jobs: [
+            { title: `映像・動画プロデューサー`, desc: `映画や テレビ・ネット動画の 企画を たてて、チームで 作品を つくりあげるよ。` },
+            { title: `イベント・テーマパーク企画`, desc: `みんなが 忘れられない たのしい お祭りや アトラクションを 生みだすよ。` },
+            { title: `作家・編集者（へんしゅうしゃ）`, desc: `マンガや 本、雑誌の ストーリーを いっしょに 考えて 世の中に 送りだすよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `こくご・ずこう・おんがく` },
+            { label: `きょうの チャレンジ`, val: `クラスの お楽しみ会や 休日の 家族イベントの「ワクワク計画表」を つくってみよう！` }
+          ]
+        },
+        junior: {
+          name: `メディア＆カルチャープロデューサー`,
+          tagline: `時代を読み解き、物語と企画で人の心を動かす表現の司令塔`,
+          desc: `「どうすれば人の心が動くか」を直感と企画力で形にできるタイプです。映像・出版・音楽・広告・地域イベントなど、多様な才能を持つクリエイターを束ねて新しい文化やトレンドを生み出すプロデューサー適性があります。`,
+          jobs: [
+            { title: `コンテンツ・映像プロデューサー`, desc: `映画・アニメ・配信番組などの企画立案から制作進行、発信戦略まで統括する。` },
+            { title: `編集者 / クリエイティブディレクター`, desc: `書籍・Webメディア・ブランド広告のコンセプトを設計し、言葉を磨く。` },
+            { title: `イベント・まちおこし企画職`, desc: `地域の文化資源を活かしたフェスや観光体験を企画し、街ににぎわいを作る。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `国語・英語・美術・音楽` },
+            { label: `高校・進路イメージ`, val: `普通科（文系・国際）・芸術/表現系コース・大学 文学/メディア/芸術学部` },
+            { label: `おすすめの探究アクション`, val: `文化祭の広報動画や地域紹介ZINE（小冊子）の企画・編集長に挑戦してみよう` }
+          ]
+        }
+      },
+      {
+        id: `social_researcher`,
+        icon: `compass`,
+        domain: `society`,
+        action: `research`,
+        vector: { solo: 3, people: 2, create: 1, research: 5, support: 2, digital: 2, nature: 0, society: 5, sub_hum: 5, sub_math: 2 },
+        elem: {
+          name: `しゃかい・カルチャー たんてい`,
+          tagline: `ニュースや 歴史・人の こころから 世の中の ヒミツを 読みとく！`,
+          desc: `「どうして この町は こうなったの？」「人は なぜ これを 買うんだろう？」と、社会の しくみを 深く 考えるのが とくいな きみ。本や 地図、インタビューから 真実を 見つける 名探偵（めいたんてい）だよ！`,
+          jobs: [
+            { title: `ジャーナリスト・新聞記者`, desc: `世界の できごとや 大切な ニュースを 取材して、みんなに 正しく 伝えるよ。` },
+            { title: `マーケティングリサーチャー`, desc: `「いま 何が 人気？」を 調べて、会社が よい 商品を つくる ヒントを 出すよ。` },
+            { title: `学芸員・歴史研究（れきし）`, desc: `博物館で むかしの 宝ものや 文化の 歴史を 研究して 展示するよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `しゃかい・こくご・えいご` },
+            { label: `きょうの チャレンジ`, val: `じぶんの 住む 町の 名前や、昔あった 出来事を 図書館や マップで しらべてみよう！` }
+          ]
+        },
+        junior: {
+          name: `社会・カルチャーリサーチャー`,
+          tagline: `歴史・経済・心理を横断し、社会課題の本質を見抜く分析家`,
+          desc: `社会の構造や人間の行動原理に対して鋭い洞察力を持つタイプです。文献調査・統計分析・フィールドインタビューを組み合わせて課題の根っこを見つけ出し、報道・コンサルティング・政策立案・マーケティングへと繋げます。`,
+          jobs: [
+            { title: `ジャーナリスト / 調査報道記者`, desc: `社会問題や国際情勢を深く取材し、多角的な視点から真実を世に問う。` },
+            { title: `経営コンサルタント / マーケター`, desc: `消費者調査や市場分析から企業・自治体の成長戦略や課題解決策を提案する。` },
+            { title: `シンクタンク研究員・学芸員`, desc: `経済政策・都市問題・歴史文化の専門研究を行い、社会提言や展示を行う。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `社会（地理・歴史・公民）・国語・英語` },
+            { label: `高校・進路イメージ`, val: `普通科（文系・文理探究）・国際系・大学 法学/経済/社会/人文学部` },
+            { label: `おすすめの探究アクション`, val: `気になる社会ニュースを3つの異なる視点から比較して探究レポートにまとめよう` }
+          ]
+        }
+      },
+      {
+        id: `medical_supporter`,
+        icon: `stethoscope`,
+        domain: `society`,
+        action: `support`,
+        vector: { solo: 1, people: 4, create: 0, research: 2, support: 5, digital: 1, nature: 1, society: 4, sub_sci: 3, sub_art: 1 },
+        elem: {
+          name: `メディカル・あんしん サポーター`,
+          tagline: `やさしい 気くばりと 知識で、みんなの いのちと 健康を 支える！`,
+          desc: `だれかが こまっていたり しんどそうな ときに、そっと 手を さしのべられる あたたかい 心の もちぬし。健康や 福祉（ふくし）、栄養の 知識を 身につけて、たくさんの 人を 笑顔に する おしごとが ぴったり！`,
+          jobs: [
+            { title: `医師・看護師（かんごし）`, desc: `びょうきの 人の 治療を したり、そばで 安心できるように やさしく ケアするよ。` },
+            { title: `理学療法士・リハビリ専門`, desc: `ケガをした 人が また 元気に 歩けるように、いっしょに トレーニングするよ。` },
+            { title: `管理栄養士（かんりえいようし）`, desc: `おいしくて 健康に いい 学校給食や スポーツ選手の ごはんを 考えるよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `りか・かていか・ほけんたいいく` },
+            { label: `きょうの チャレンジ`, val: `家族や 友だちが「ありがとう」と うれしくなる お手伝いを 毎日 1つ 見つけてみよう！` }
+          ]
+        },
+        junior: {
+          name: `メディカル・ライフサポーター`,
+          tagline: `科学的知識と温かい共感力で人々の健康・生活を守る専門職`,
+          desc: `人の痛みや不安に寄り添う豊かな感受性と、地道に正確なケアを積み重ねる誠実さを兼ね備えています。医療・リハビリ・栄養・臨床工学・社会福祉など、人々の「生きる」を最前線で支える尊いキャリアに適性があります。`,
+          jobs: [
+            { title: `医師 / 看護師 / 薬剤師`, desc: `最新の医学知識とチーム医療で患者の命と回復を最前線で支える。` },
+            { title: `理学療法士 / 作業療法士`, desc: `身体機能や生活動作の回復を一人ひとりに合わせて専門的にサポートする。` },
+            { title: `臨床工学技士 / 管理栄養士`, desc: `医療機器の操作・保守や栄養管理という専門技術で治療と健康を支える。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `理科（生物・化学）・保健体育・家庭` },
+            { label: `高校・進路イメージ`, val: `普通科（理系・医療コース）・看護/福祉系学科・大学 医学/保健/栄養学部` },
+            { label: `おすすめの探究アクション`, val: `救命救急講習や地域の福祉・健康イベントの調べ学習を体験してみよう` }
+          ]
+        }
+      },
+      {
+        id: `teacher_navigator`,
+        icon: `users`,
+        domain: `society`,
+        action: `support`,
+        vector: { solo: 0, people: 5, create: 2, research: 2, support: 5, digital: 1, nature: 1, society: 4, sub_hum: 3, sub_art: 2 },
+        elem: {
+          name: `ティーチャー・未来ナビゲーター`,
+          tagline: `「できた！」の 笑顔を ひきだす みんなの 頼れる リーダー！`,
+          desc: `人の いいところを 見つけるのが うまくて、みんなを まとめる のも 教えるのも 上手な きみ！スポーツの コーチや 学校の 先生、まちづくり リーダーとして、たくさんの 人の 未来を 明るく てらすよ。`,
+          jobs: [
+            { title: `学校の 先生・スポーツコーチ`, desc: `勉強や スポーツの コツを 楽しく 教えて、子どもたちの 成長を 応援するよ。` },
+            { title: `スクールカウンセラー・保育士`, desc: `なやみを きいたり 小さな 子どもの 成長を あたたかく 見守るよ。` },
+            { title: `まちづくりコーディネーター`, desc: `地域の人や 会社を つないで、みんなが 住みやすい 元気な 街を つくるよ。` }
+          ],
+          pathway: [
+            { label: `とくいな 学び`, val: `こくご・たいいく・しゃかい` },
+            { label: `きょうの チャレンジ`, val: `下の 学年の 子や 友だちに、自分の とくいな ことを やさしく コツを 教えてみよう！` }
+          ]
+        },
+        junior: {
+          name: `エデュケーション・チームナビゲーター`,
+          tagline: `対話力と育成力で個人とチームの潜在能力を引き出す導き手`,
+          desc: `相手の良い点を見抜いて言語化し、モチベーションを引き出す卓越した対人スキルを持っています。学校教育やスポーツ指導、心理サポート、さらには組織開発や地域コミュニティのコーディネートなど、人が中心の現場で輝きます。`,
+          jobs: [
+            { title: `小中高教員 / 教育クリエイター`, desc: `教科の魅力を伝え、生徒一人ひとりの探究心や自己肯定感を育てる。` },
+            { title: `公認心理師 / カウンセラー`, desc: `学校や職場で人の心の悩みに寄り添い、前向きな一歩を支援する。` },
+            { title: `コミュニティ・人事育成担当`, desc: `企業や地域で多様なメンバーの強みをつなぎ、強いチームと学びの場を作る。` }
+          ],
+          pathway: [
+            { label: `連動教科`, val: `国語・英語・社会・保健体育` },
+            { label: `高校・進路イメージ`, val: `普通科（文理全般）・教育/スポーツ系・大学 教育/心理/人間科学部` },
+            { label: `おすすめの探究アクション`, val: `委員会活動や部活のリーダーとして「後輩が伸びる教え方」を工夫してみよう` }
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE (Restored & Persisted via notebookAppApi)
+    // =========================================================================
+    const BASE_SCORES = {
+      people: 0, solo: 0, create: 0, research: 0, support: 0,
+      digital: 0, nature: 0, society: 0,
+      sub_math: 0, sub_sci: 0, sub_hum: 0, sub_art: 0
+    };
+
+    let appState = {
+      mode: `elem`, // 'elem' | 'junior'
+      currentNodeId: `q1`,
+      history: [], // Array of { nodeId, optionKey, trailTextElem, trailTextJunior, weights }
+      completed: false,
+      inspectedNodeId: `q1`,
+      previewArchetypeId: null,
+      catalogFilter: `all`,
+      savedRuns: [] // Array of { id, date, mode, archetypeId, matchPct, trail }
+    };
+
+    // =========================================================================
+    // 5. SCORING & COMPUTATION HELPERS
+    // =========================================================================
+    function computeScores(history) {
+      const scores = Object.assign({}, BASE_SCORES);
+      history.forEach((item) => {
+        if (!item || !item.weights) return;
+        Object.keys(item.weights).forEach((k) => {
+          if (typeof scores[k] === `number`) {
+            scores[k] += item.weights[k];
+          }
+        });
+      });
+      return scores;
+    }
+
+    function computeMatches(scores) {
+      const keys = Object.keys(BASE_SCORES);
+      const userNorm = Math.sqrt(keys.reduce((acc, k) => acc + (scores[k] * scores[k]), 0)) || 1;
+
+      const ranked = ARCHETYPES.map((arch) => {
+        let dot = 0;
+        let vecSq = 0;
+        keys.forEach((k) => {
+          const u = scores[k] || 0;
+          const v = arch.vector[k] || 0;
+          dot += u * v;
+          vecSq += v * v;
+        });
+        const vecNorm = Math.sqrt(vecSq) || 1;
+        const cosine = dot / (userNorm * vecNorm);
+        // Scale nicely into 62%..99% for meaningful user presentation
+        const pct = Math.min(99, Math.max(58, Math.round(55 + cosine * 44)));
+        return { arch, score: cosine, pct };
+      });
+
+      ranked.sort((a, b) => b.score - a.score);
+      return ranked;
+    }
+
+    function getDisplayAxisValues(scores) {
+      // Normalize 6 display dimensions into 0..100% bars
+      const raw = {
+        create: scores.create * 10 + scores.sub_art * 4,
+        research: scores.research * 10 + scores.sub_sci * 3 + scores.sub_math * 2,
+        people: scores.people * 11 + scores.society * 3,
+        support: scores.support * 11,
+        digital: scores.digital * 11 + scores.sub_math * 4,
+        nature: scores.nature * 11 + scores.sub_sci * 4
+      };
+      const maxVal = Math.max(30, ...Object.values(raw));
+      const out = {};
+      Object.keys(raw).forEach((k) => {
+        out[k] = Math.min(100, Math.max(8, Math.round((raw[k] / maxVal) * 100)));
+      });
+      return out;
+    }
+
+    // =========================================================================
+    // 6. PERSISTENCE (standalone browser storage)
+    const STORAGE_KEY = `career-diagnosis-standalone-v1`;
+    async function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: appState.mode, currentNodeId: appState.currentNodeId,
+          history: appState.history, completed: appState.completed,
+          previewArchetypeId: appState.previewArchetypeId,
+          catalogFilter: appState.catalogFilter, savedRuns: appState.savedRuns
+        }));
+      } catch (_err) { /* Storage may be disabled; diagnosis still works. */ }
+    }
+
+    async function loadPersistedState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || `null`);
+        if (saved && typeof saved === `object`) {
+          if (saved.mode === `elem` || saved.mode === `junior`) appState.mode = saved.mode;
+          if (saved.currentNodeId && NODES[saved.currentNodeId]) appState.currentNodeId = saved.currentNodeId;
+          if (Array.isArray(saved.history)) appState.history = saved.history;
+          if (typeof saved.completed === `boolean`) appState.completed = saved.completed;
+          if (saved.previewArchetypeId) appState.previewArchetypeId = saved.previewArchetypeId;
+          if (saved.catalogFilter) appState.catalogFilter = saved.catalogFilter;
+          if (Array.isArray(saved.savedRuns)) appState.savedRuns = saved.savedRuns;
+          appState.inspectedNodeId = appState.currentNodeId;
+        }
+      } catch (_err) { /* Start with a clean state if saved data is unavailable. */ }
+    }
+
+    // =========================================================================
+    // 7. RENDER FUNCTIONS
+    // =========================================================================
+    function setHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function renderAll() {
+      const copy = UI_COPY[appState.mode];
+      const scores = computeScores(appState.history);
+
+      // Update Mode Segmented Buttons
+      const btnElem = document.getElementById(`btn-mode-elem`);
+      const btnJunior = document.getElementById(`btn-mode-junior`);
+      if (btnElem) btnElem.setAttribute(`aria-pressed`, appState.mode === `elem` ? `true` : `false`);
+      if (btnJunior) btnJunior.setAttribute(`aria-pressed`, appState.mode === `junior` ? `true` : `false`);
+
+      // Hero & Static Copy
+      setHtml(`hero-kicker`, `<i data-lucide="sparkles" width="14" height="14" aria-hidden="true"></i> ${copy.kicker}`);
+      setText(`mode-badge`, copy.modeBadge);
+      setHtml(`hero-title`, copy.heroTitle);
+      setText(`hero-subtitle`, copy.heroSubtitle);
+
+      const resetBtn = document.getElementById(`btn-reset-quiz`);
+      if (resetBtn && resetBtn.dataset.armed !== `true`) {
+        resetBtn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> ${copy.resetBtn}`;
+      }
+
+      setText(`prev-btn-label`, copy.prevBtn);
+      setText(`branch-hint-badge`, copy.branchHint);
+      setHtml(`flow-heading`, copy.flowHeading);
+      setText(`flow-node-count`, copy.flowCount);
+      setText(`flow-subtitle`, copy.flowSubtitle);
+      setText(`leg-visited`, copy.legVisited);
+      setText(`leg-current`, copy.legCurrent);
+      setText(`leg-branch`, copy.legBranch);
+      setText(`leg-idle`, copy.legIdle);
+      setText(`live-meter-heading`, copy.liveMeterHeading);
+      setText(`live-meter-tag`, copy.liveMeterTag);
+      setHtml(`history-heading`, copy.historyHeading);
+      setText(`history-sub`, copy.historySub);
+      setHtml(`catalog-heading`, copy.catalogHeading);
+      setText(`catalog-sub`, copy.catalogSub);
+      setText(`flt-all`, copy.fltAll);
+      setText(`flt-digital`, copy.fltDigital);
+      setText(`flt-nature`, copy.fltNature);
+      setText(`flt-society`, copy.fltSociety);
+      setText(`flt-create`, copy.fltCreate);
+      setText(`flt-research`, copy.fltResearch);
+      setText(`flt-support`, copy.fltSupport);
+
+      const currentNode = NODES[appState.currentNodeId] || NODES.q1;
+      const stepNum = appState.completed ? 9 : currentNode.step;
+      setText(`progress-pill`, `${copy.progressPill} ${stepNum} / 9`);
+
+      // Toggle Quiz vs Result Panels
+      const quizPanel = document.getElementById(`quiz-panel`);
+      const resultPanel = document.getElementById(`result-panel`);
+      if (quizPanel && resultPanel) {
+        if (appState.completed) {
+          quizPanel.hidden = true;
+          resultPanel.hidden = false;
+          renderResultPanel(scores);
+        } else {
+          quizPanel.hidden = false;
+          resultPanel.hidden = true;
+          renderQuizPanel(currentNode);
+        }
+      }
+
+      renderLiveMeters(scores);
+      renderFlowchart();
+      renderNodeInspector();
+      renderHistory();
+      renderCatalog();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderQuizPanel(node) {
+      const copy = UI_COPY[appState.mode];
+      const localized = node[appState.mode];
+
+      setText(`step-label`, `${copy.stepPrefix} ${node.step} / 9`);
+      const fill = document.getElementById(`progress-fill`);
+      const barWrap = document.getElementById(`progress-bar-wrap`);
+      const pct = Math.round((node.step / 9) * 100);
+      if (fill) fill.style.width = `${pct}%`;
+      if (barWrap) barWrap.setAttribute(`aria-valuenow`, String(node.step));
+
+      // Trail chips
+      const trailEl = document.getElementById(`branch-trail`);
+      if (trailEl) {
+        if (appState.history.length === 0) {
+          trailEl.innerHTML = `<span class="trail-chip">${appState.mode === `elem` ? `スタート地点` : `開始ルート`}</span>`;
+        } else {
+          trailEl.innerHTML = appState.history.map((h) => {
+            const label = appState.mode === `elem` ? h.trailTextElem : h.trailTextJunior;
+            return `<span class="trail-chip">${label}</span>`;
+          }).join(``);
+        }
+      }
+
+      // Question text
+      setText(`question-title`, localized.title);
+      setText(`question-hint`, localized.hint);
+
+      // Options
+      const optionsEl = document.getElementById(`options-list`);
+      if (optionsEl) {
+        optionsEl.innerHTML = node.options.map((opt) => {
+          const t = appState.mode === `elem` ? opt.elemTitle : opt.juniorTitle;
+          const d = appState.mode === `elem` ? opt.elemDesc : opt.juniorDesc;
+          return `
+            <button type="button" class="option-card" onclick="selectOption('${node.id}', '${opt.key}')">
+              <span class="option-badge" aria-hidden="true">${opt.key}</span>
+              <span class="option-content">
+                <span class="option-title">${t}</span>
+                <span class="option-desc">${d}</span>
+              </span>
+              <i data-lucide="chevron-right" width="20" height="20" aria-hidden="true"></i>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      const prevBtn = document.getElementById(`btn-prev-step`);
+      if (prevBtn) {
+        prevBtn.disabled = appState.history.length === 0;
+      }
+    }
+
+    function renderResultPanel(scores) {
+      const copy = UI_COPY[appState.mode];
+      const ranked = computeMatches(scores);
+      const top = ranked[0];
+      const activeMatch = appState.previewArchetypeId
+        ? (ranked.find((r) => r.arch.id === appState.previewArchetypeId) || top)
+        : top;
+
+      const arch = activeMatch.arch;
+      const loc = arch[appState.mode];
+
+      const isCatalogPreview = appState.history.length === 0;
+      setText(
+        `result-tag`,
+        isCatalogPreview
+          ? (appState.mode === `elem` ? `お仕事図鑑プレビュー` : `キャリア図鑑プレビュー`)
+          : (activeMatch === top ? copy.resultTag : (appState.mode === `elem` ? `ほかの かがやく タイプ` : `関連候補タイプ表示中`))
+      );
+      setText(`match-label`, isCatalogPreview ? (appState.mode === `elem` ? `図鑑モード` : `図鑑プレビュー`) : copy.matchLabel);
+      setText(`match-score`, isCatalogPreview ? `--` : `${activeMatch.pct}%`);
+      setText(`result-title`, loc.name);
+      setText(`result-desc`, `${loc.tagline} — ${loc.desc}`);
+      setText(`jobs-heading`, copy.jobsHeading);
+      setText(`pathway-heading`, copy.pathwayHeading);
+      setText(`retry-label`, isCatalogPreview ? (appState.mode === `elem` ? `9つの しんだんを はじめる` : `9段階診断を開始する`) : copy.retryLabel);
+      setText(`export-label`, copy.exportLabel);
+      setHtml(`chart-heading`, copy.chartHeading);
+      setText(`runner-heading`, copy.runnerHeading);
+      setText(`runner-sub`, copy.runnerSub);
+
+      const iconBox = document.getElementById(`result-icon-box`);
+      if (iconBox) {
+        iconBox.innerHTML = `<i data-lucide="${arch.icon}" width="32" height="32" aria-hidden="true"></i>`;
+      }
+
+      // Path badges
+      const pathEl = document.getElementById(`result-path-badges`);
+      if (pathEl) {
+        if (isCatalogPreview) {
+          pathEl.innerHTML = `<span class="trail-chip">${appState.mode === `elem` ? `診断をうけると ここに あなたの 分岐ルートが 表示されるよ！` : `診断に回答すると、ここに9ステップの分岐ルートが表示されます`}</span>`;
+        } else {
+          pathEl.innerHTML = appState.history.map((h) => {
+            const label = appState.mode === `elem` ? h.trailTextElem : h.trailTextJunior;
+            return `<span class="trail-chip">${label}</span>`;
+          }).join(``);
+        }
+      }
+
+      // 3 Jobs
+      const jobsEl = document.getElementById(`result-jobs`);
+      if (jobsEl) {
+        jobsEl.innerHTML = loc.jobs.map((job) => `
+          <div class="job-pill-card">
+            <span class="job-pill-title">${job.title}</span>
+            <p class="job-pill-desc">${job.desc}</p>
+          </div>
+        `).join(``);
+      }
+
+      // Pathway advice
+      const pathGrid = document.getElementById(`pathway-grid`);
+      if (pathGrid) {
+        pathGrid.innerHTML = loc.pathway.map((p) => `
+          <div>
+            <div class="pathway-item-label">${p.label}</div>
+            <div class="pathway-item-val">${p.val}</div>
+          </div>
+        `).join(``);
+      }
+
+      // 6-axis Lollipop bars
+      const axisVals = getDisplayAxisValues(scores);
+      const barsEl = document.getElementById(`result-aptitude-bars`);
+      if (barsEl) {
+        barsEl.innerHTML = copy.axes.map((ax) => `
+          <div class="aptitude-row">
+            <div class="aptitude-meta">
+              <span>${ax.label}</span>
+              <span class="aptitude-val">${axisVals[ax.key]} pt</span>
+            </div>
+            <div class="lollipop-track">
+              <div class="lollipop-fill ${ax.cls}" style="width: ${axisVals[ax.key]}%;"></div>
+            </div>
+          </div>
+        `).join(``);
+      }
+
+      // Runner-up top 3 alternatives (or top 1-3 clickable)
+      const runnerEl = document.getElementById(`runner-grid`);
+      if (runnerEl) {
+        const candidates = ranked.slice(0, 4).filter((r) => r.arch.id !== arch.id).slice(0, 2);
+        runnerEl.innerHTML = candidates.map((r, idx) => {
+          const rLoc = r.arch[appState.mode];
+          const rankLabel = r.arch.id === top.arch.id
+            ? (appState.mode === `elem` ? `第1位にもどる` : `第1位に戻る`)
+            : (appState.mode === `elem` ? `こうほ ${idx + 2}` : `マッチ度 ${r.pct}%`);
+          return `
+            <button type="button" class="runner-card" onclick="previewArchetype('${r.arch.id}')">
+              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <span class="badge badge-grape-outline">${rankLabel}</span>
+                <span class="aptitude-val">${r.pct}%</span>
+              </div>
+              <span class="subhead">${rLoc.name}</span>
+              <span class="option-desc">${rLoc.tagline}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+    }
+
+    function renderLiveMeters(scores) {
+      const copy = UI_COPY[appState.mode];
+      const axisVals = getDisplayAxisValues(scores);
+      const el = document.getElementById(`live-aptitude-bars`);
+      if (!el) return;
+      el.innerHTML = copy.axes.map((ax) => `
+        <div class="aptitude-row">
+          <div class="aptitude-meta">
+            <span>${ax.label}</span>
+            <span class="aptitude-val">${appState.history.length === 0 ? `0` : axisVals[ax.key]} pt</span>
+          </div>
+          <div class="lollipop-track">
+            <div class="lollipop-fill ${ax.cls}" style="width: ${appState.history.length === 0 ? 4 : axisVals[ax.key]}%;"></div>
+          </div>
+        </div>
+      `).join(``);
+    }
+
+    function renderFlowchart() {
+      const svg = document.getElementById(`flowchart-svg`);
+      if (!svg) return;
+
+      const visitedIds = new Set(appState.history.map((h) => h.nodeId));
+      const visitedPairs = new Set();
+      for (let i = 0; i < appState.history.length; i += 1) {
+        const fromId = appState.history[i].nodeId;
+        const toId = i + 1 < appState.history.length
+          ? appState.history[i + 1].nodeId
+          : (appState.completed ? null : appState.currentNodeId);
+        if (toId) visitedPairs.add(`${fromId}->${toId}`);
+      }
+
+      const currentNode = NODES[appState.currentNodeId];
+      const nextTargets = new Set(
+        (!appState.completed && currentNode)
+          ? currentNode.options.map((o) => o.next).filter((n) => n !== `result`)
+          : []
+      );
+
+      // Build curved SVG paths
+      const edgesHtml = FLOW_EDGES.map((edge) => {
+        const fromNode = NODES[edge.from];
+        const toNode = NODES[edge.to];
+        if (!fromNode || !toNode) return ``;
+
+        const x1 = fromNode.pos.x;
+        const y1 = fromNode.pos.y + fromNode.pos.h / 2;
+        const x2 = toNode.pos.x;
+        const y2 = toNode.pos.y - toNode.pos.h / 2;
+        const midY = (y1 + y2) / 2;
+
+        let cls = `flow-edge`;
+        if (visitedPairs.has(`${edge.from}->${edge.to}`)) {
+          cls += ` is-visited`;
+        } else if (!appState.completed && edge.from === appState.currentNodeId && nextTargets.has(edge.to)) {
+          cls += ` is-next`;
+        }
+
+        return `<path class="${cls}" d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" />`;
+      }).join(``);
+
+      // Build Node Pills
+      const nodesHtml = Object.values(NODES).map((node) => {
+        const { x, y, w, h } = node.pos;
+        const rx = x - w / 2;
+        const ry = y - h / 2;
+        const isCurrent = !appState.completed && node.id === appState.currentNodeId;
+        const isVisited = visitedIds.has(node.id);
+        const isReachable = nextTargets.has(node.id);
+
+        let cls = `flow-node`;
+        if (isCurrent) cls += ` is-current`;
+        else if (isVisited) cls += ` is-visited`;
+        else if (isReachable) cls += ` is-reachable`;
+
+        const label = appState.mode === `elem` ? node.shortElem : node.shortJunior;
+        const subText = isCurrent
+          ? (appState.mode === `elem` ? `いまここ` : `現在地`)
+          : (isVisited ? (appState.mode === `elem` ? `おしたよ` : `回答済`) : `Step ${node.step}`);
+
+        return `
+          <g class="${cls}" tabindex="0" role="button" aria-label="${label}" onclick="onFlowNodeClick('${node.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();onFlowNodeClick('${node.id}');}">
+            <rect class="flow-node-rect" x="${rx}" y="${ry}" width="${w}" height="${h}" rx="18" ry="18" />
+            <text class="flow-node-title" x="${x}" y="${y - 6}">${label}</text>
+            <text class="flow-node-sub" x="${x}" y="${y + 9}">${subText}</text>
+          </g>
+        `;
+      }).join(``);
+
+      svg.innerHTML = edgesHtml + nodesHtml;
+    }
+
+    function renderNodeInspector() {
+      const node = NODES[appState.inspectedNodeId] || NODES.q1;
+      const loc = node[appState.mode];
+      const visitedIndex = appState.history.findIndex((h) => h.nodeId === node.id);
+
+      let statusNote = ``;
+      if (visitedIndex >= 0) {
+        const ans = appState.history[visitedIndex];
+        const ansLabel = appState.mode === `elem` ? ans.trailTextElem : ans.trailTextJunior;
+        statusNote = appState.mode === `elem`
+          ? `あなたのこたえ：「${ansLabel}」（上の丸をもういちど おすと、ここから やり直せるよ！）`
+          : `選択済み回答：「${ansLabel}」（ノードをクリックすると、この設問からやり直せます）`;
+      } else {
+        statusNote = loc.hint;
+      }
+
+      setText(`inspector-title`, `Step ${node.step}：${appState.mode === `elem` ? node.shortElem : node.shortJunior}`);
+      setText(`inspector-body`, `${loc.title} — ${statusNote}`);
+      const actionEl = document.getElementById(`inspector-action`);
+      if (actionEl) {
+        if (visitedIndex >= 0) {
+          const btnText = appState.mode === `elem` ? `この しつもんから やりなおす` : `この設問からやり直す`;
+          actionEl.innerHTML = `<button type="button" class="btn btn-ghost" style="margin-top: var(--space-xs);" onclick="rewindToNode('${node.id}')">${btnText}</button>`;
+        } else {
+          actionEl.innerHTML = ``;
+        }
+      }
+    }
+
+    function rewindToNode(nodeId) {
+      const visitedIdx = appState.history.findIndex((h) => h.nodeId === nodeId);
+      if (visitedIdx < 0) return;
+      appState.history = appState.history.slice(0, visitedIdx);
+      appState.completed = false;
+      appState.previewArchetypeId = null;
+      appState.currentNodeId = nodeId;
+      appState.inspectedNodeId = nodeId;
+      renderAll();
+      persistState();
+    }
+
+    function renderHistory() {
+      const copy = UI_COPY[appState.mode];
+      const container = document.getElementById(`history-container`);
+      const clearBtn = document.getElementById(`btn-clear-history`);
+      if (!container) return;
+
+      if (appState.savedRuns.length === 0) {
+        if (clearBtn) clearBtn.hidden = true;
+        container.innerHTML = `
+          <div class="empty-state">
+            <span>${copy.emptyHistory}</span>
+          </div>
+        `;
+        return;
+      }
+
+      if (clearBtn) {
+        clearBtn.hidden = false;
+        if (clearBtn.dataset.armed !== `true`) {
+          clearBtn.textContent = copy.clearHistory;
+        }
+      }
+
+      container.innerHTML = `<div class="history-grid">` + appState.savedRuns.map((run) => {
+        const arch = ARCHETYPES.find((a) => a.id === run.archetypeId) || ARCHETYPES[0];
+        const archName = arch[appState.mode].name;
+        const modeTag = run.mode === `elem` ? `小学生` : `中学生`;
+        return `
+          <div class="history-pill">
+            <i data-lucide="${arch.icon}" width="16" height="16" aria-hidden="true"></i>
+            <span>[${modeTag}] ${archName}（${run.matchPct}%）</span>
+            <span style="color: var(--on-surface-variant);">${run.date}</span>
+          </div>
+        `;
+      }).join(``) + `</div>`;
+    }
+
+    function renderCatalog() {
+      const filterIds = {
+        all: `flt-all`,
+        digital: `flt-digital`,
+        nature: `flt-nature`,
+        society: `flt-society`,
+        create: `flt-create`,
+        research: `flt-research`,
+        support: `flt-support`
+      };
+      Object.keys(filterIds).forEach((k) => {
+        const btn = document.getElementById(filterIds[k]);
+        if (btn) btn.setAttribute(`aria-pressed`, appState.catalogFilter === k ? `true` : `false`);
+      });
+
+      const grid = document.getElementById(`catalog-grid`);
+      if (!grid) return;
+
+      const filtered = ARCHETYPES.filter((arch) => {
+        if (appState.catalogFilter === `all`) return true;
+        return arch.domain === appState.catalogFilter || arch.action === appState.catalogFilter;
+      });
+
+      grid.innerHTML = filtered.map((arch) => {
+        const loc = arch[appState.mode];
+        const domainBadge = arch.domain === `digital`
+          ? (appState.mode === `elem` ? `デジタル` : `デジタル・情報`)
+          : arch.domain === `nature`
+            ? (appState.mode === `elem` ? `しぜん` : `自然・科学`)
+            : (appState.mode === `elem` ? `しゃかい` : `社会・くらし`);
+        const actionBadge = arch.action === `create`
+          ? (appState.mode === `elem` ? `つくる` : `創造`)
+          : arch.action === `research`
+            ? (appState.mode === `elem` ? `しらべる` : `探究`)
+            : (appState.mode === `elem` ? `ささえる` : `支援`);
+
+        return `
+          <button type="button" class="career-tile" onclick="openArchetypeFromCatalog('${arch.id}')">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: var(--space-sm);">
+              <span class="badge badge-bubblegum">${domainBadge}</span>
+              <span class="badge badge-grape-outline">${actionBadge}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs);">
+              <i data-lucide="${arch.icon}" width="22" height="22" aria-hidden="true"></i>
+              <span class="subhead">${loc.name}</span>
+            </div>
+            <p class="option-desc" style="margin: 0;">${loc.tagline}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: auto; padding-top: var(--space-xs);">
+              ${loc.jobs.map((j) => `<span class="trail-chip">${j.title}</span>`).join(``)}
+            </div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE EVENT HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function switchMode(newMode) {
+      if (newMode !== `elem` && newMode !== `junior`) return;
+      appState.mode = newMode;
+      renderAll();
+      persistState();
+    }
+
+    function selectOption(nodeId, optionKey) {
+      const node = NODES[nodeId];
+      if (!node) return;
+      const opt = node.options.find((o) => o.key === optionKey);
+      if (!opt) return;
+
+      // Record answer
+      appState.history.push({
+        nodeId: node.id,
+        optionKey: opt.key,
+        trailTextElem: opt.trailElem,
+        trailTextJunior: opt.trailJunior,
+        weights: opt.weights
+      });
+
+      if (opt.next === `result`) {
+        appState.completed = true;
+        appState.previewArchetypeId = null;
+
+        // Save to history runs
+        const scores = computeScores(appState.history);
+        const top = computeMatches(scores)[0];
+        const now = new Date();
+        const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+        appState.savedRuns.unshift({
+          id: `${Date.now()}`,
+          date: dateStr,
+          mode: appState.mode,
+          archetypeId: top.arch.id,
+          matchPct: top.pct
+        });
+        if (appState.savedRuns.length > 8) {
+          appState.savedRuns = appState.savedRuns.slice(0, 8);
+        }
+      } else if (NODES[opt.next]) {
+        appState.currentNodeId = opt.next;
+        appState.inspectedNodeId = opt.next;
+      }
+
+      renderAll();
+      persistState();
+    }
+
+    function goPrevStep() {
+      if (appState.history.length === 0) return;
+      const last = appState.history.pop();
+      appState.completed = false;
+      appState.previewArchetypeId = null;
+      appState.currentNodeId = last.nodeId;
+      appState.inspectedNodeId = last.nodeId;
+      renderAll();
+      persistState();
+    }
+
+    function onFlowNodeClick(nodeId) {
+      const visitedIdx = appState.history.findIndex((h) => h.nodeId === nodeId);
+      if (visitedIdx >= 0) {
+        // Rewind back to this visited node if clicked twice or directly when inspecting
+        if (appState.inspectedNodeId === nodeId || appState.completed) {
+          appState.history = appState.history.slice(0, visitedIdx);
+          appState.completed = false;
+          appState.previewArchetypeId = null;
+          appState.currentNodeId = nodeId;
+          appState.inspectedNodeId = nodeId;
+          renderAll();
+          persistState();
+          return;
+        }
+      }
+      appState.inspectedNodeId = nodeId;
+      renderNodeInspector();
+    }
+
+    function handleResetClick(btn) {
+      const copy = UI_COPY[appState.mode];
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = copy.resetArm;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            renderAll();
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) btn.dataset.armed = `false`;
+      restartFromResult();
+    }
+
+    function restartFromResult() {
+      // Reset the diagnosis state, then return the iPhone/Safari viewport
+      // to the first question so the restart is visibly confirmed.
+      appState.currentNodeId = `q1`;
+      appState.history = [];
+      appState.completed = false;
+      appState.inspectedNodeId = `q1`;
+      appState.previewArchetypeId = null;
+      renderAll();
+      persistState();
+
+      // Wait until the quiz panel has been shown before scrolling.
+      requestAnimationFrame(() => {
+        const quizPanel = document.getElementById(`quiz-panel`);
+        const questionBox = document.getElementById(`question-box`);
+        const target = questionBox || quizPanel;
+        if (target) {
+          target.scrollIntoView({ behavior: `smooth`, block: `start` });
+        } else {
+          window.scrollTo({ top: 0, behavior: `smooth` });
+        }
+      });
+    }
+
+    function handleClearHistory(btn) {
+      const copy = UI_COPY[appState.mode];
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = copy.clearHistoryArm;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            renderHistory();
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) btn.dataset.armed = `false`;
+      appState.savedRuns = [];
+      renderHistory();
+      persistState();
+    }
+
+    function previewArchetype(archetypeId) {
+      appState.previewArchetypeId = archetypeId;
+      renderAll();
+      const resultEl = document.getElementById(`result-panel`);
+      if (resultEl) resultEl.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function openArchetypeFromCatalog(archetypeId) {
+      appState.completed = true;
+      appState.previewArchetypeId = archetypeId;
+      renderAll();
+      const resultEl = document.getElementById(`result-panel`);
+      if (resultEl) resultEl.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function filterCatalog(filterKey, btnEl) {
+      appState.catalogFilter = filterKey;
+      const buttons = document.querySelectorAll(`.filter-row .chip-btn`);
+      buttons.forEach((b) => b.setAttribute(`aria-pressed`, `false`));
+      if (btnEl) btnEl.setAttribute(`aria-pressed`, `true`);
+      renderCatalog();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      persistState();
+    }
+
+    function exportResultText() {
+      const scores = computeScores(appState.history);
+      const ranked = computeMatches(scores);
+      const activeMatch = appState.previewArchetypeId
+        ? (ranked.find((r) => r.arch.id === appState.previewArchetypeId) || ranked[0])
+        : ranked[0];
+      const arch = activeMatch.arch;
+      const loc = arch[appState.mode];
+      const copy = UI_COPY[appState.mode];
+      const axisVals = getDisplayAxisValues(scores);
+
+      const lines = [
+        `=== みらい適職・適性診断レポート ===`,
+        `モード: ${copy.modeBadge}`,
+        `診断タイプ: ${loc.name}（マッチ度 ${activeMatch.pct}%）`,
+        `キャッチコピー: ${loc.tagline}`,
+        ``,
+        loc.desc,
+        ``,
+        `[おすすめの職業]`,
+        ...loc.jobs.map((j) => `- ${j.title}: ${j.desc}`),
+        ``,
+        `[アドバイス・進路]`,
+        ...loc.pathway.map((p) => `- ${p.label}: ${p.val}`),
+        ``,
+        `[6つの適性パワー]`,
+        ...copy.axes.map((ax) => `- ${ax.label}: ${axisVals[ax.key]} pt`)
+      ];
+
+      const content = lines.join(`\n`);
+      const blob = new Blob([`\ufeff`, content], { type: `text/plain;charset=utf-8` });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement(`a`);
+      link.href = downloadUrl;
+      link.download = `career-diagnosis-${appState.mode}.txt`;
+      document.body.appendChild(link); link.click(); link.remove();
+      URL.revokeObjectURL(downloadUrl);
+
+      const toast = document.getElementById(`save-toast`);
+      if (toast) {
+        toast.hidden = false;
+        setTimeout(() => {
+          toast.hidden = true;
+        }, 2800);
+      }
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    (async function initApp() {
+      await loadPersistedState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
